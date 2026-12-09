@@ -1,0 +1,209 @@
+import copy
+import json
+import pathlib
+import re
+import subprocess
+import sys
+import unittest
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT))
+
+import migrate  # noqa: E402
+
+
+class TestMigratePython(unittest.TestCase):
+    def test_catalog_completeness(self):
+        self.assertEqual(migrate.PRICE_VERIFIED_DATE, "2026-12-08")
+        self.assertEqual(len(migrate.MIGRATION_MAP), 26)
+        self.assertEqual(len(migrate.DROP_IN), 26)
+        for source, spec in migrate.MIGRATION_MAP.items():
+            self.assertIn("/", source)
+            self.assertTrue(spec["target"].startswith("deepmine/"))
+            self.assertGreater(spec["pricing"]["targetFreePer1k"], 0)
+            self.assertGreater(spec["pricing"]["targetBusinessPer1k"], 0)
+            self.assertLessEqual(spec["pricing"]["targetBusinessPer1k"], spec["pricing"]["targetFreePer1k"])
+
+    def test_normalize_actor_id(self):
+        self.assertEqual(migrate.normalize_actor_id("compass~crawler-google-places"), "compass/crawler-google-places")
+        self.assertEqual(
+            migrate.normalize_actor_id("https://apify.com/Apify/Instagram-Reel-Scraper/"),
+            "apify/instagram-reel-scraper",
+        )
+        self.assertEqual(migrate.to_rest_actor_id("deepmine/google-maps-scraper"), "deepmine~google-maps-scraper")
+
+    def test_instagram_reels_verified_pricing_and_immutability(self):
+        original = {
+            "username": ["natgeo", "nasa"],
+            "resultsLimit": 25,
+            "includeDownloadedVideo": True,
+            "includeSharesCount": True,
+            "skipTrialReels": False,
+        }
+        snapshot = copy.deepcopy(original)
+
+        result = migrate.migrate_job("apify/instagram-reel-scraper", original)
+        self.assertEqual(original, snapshot)
+        self.assertTrue(result["matched"])
+        self.assertEqual(result["actorId"], "deepmine/instagram-reels-scraper")
+        self.assertEqual(
+            result["input"],
+            {
+                "profiles": ["natgeo", "nasa"],
+                "maxReelsPerProfile": 25,
+                "includeVideoUrl": True,
+                "includeSharesCount": True,
+                "skipTrialReels": False,
+            },
+        )
+        self.assertEqual(result["pricing"]["currentFreePer1k"], 2.6)
+        self.assertEqual(result["pricing"]["currentBusinessPer1k"], 1.0)
+        self.assertEqual(result["pricing"]["targetFreePer1k"], 0.69)
+        self.assertEqual(result["pricing"]["targetBusinessPer1k"], 0.39)
+        self.assertEqual(len(result["warnings"]), 1)
+
+    def test_big6_translations(self):
+        # Google Maps
+        gmaps = migrate.migrate_job(
+            "compass/crawler-google-places",
+            {
+                "searchStringsArray": ["dentist"],
+                "locationQuery": "Austin, TX",
+                "maxCrawledPlacesPerSearch": 200,
+                "maxLeadsEnrichmentDepartments": 2,
+            },
+        )
+        self.assertEqual(gmaps["actorId"], "deepmine/google-maps-scraper")
+        self.assertTrue(gmaps["input"]["scrapeContacts"])
+        self.assertNotIn("maxLeadsEnrichmentDepartments", gmaps["input"])
+
+        # TikTok
+        tt = migrate.migrate_job(
+            "clockworks/tiktok-scraper",
+            {
+                "hashtags": ["booktok"],
+                "postURLs": ["https://www.tiktok.com/@zachking/video/123"],
+                "resultsPerPage": 50,
+                "oldestPostDateUnified": "7 days",
+                "leastDiggs": 500,
+            },
+        )
+        self.assertEqual(tt["actorId"], "deepmine/tiktok-scraper")
+        self.assertEqual(tt["input"]["resultsPerInput"], 50)
+        self.assertEqual(tt["input"]["postedAfter"], "7 days")
+        self.assertEqual(tt["input"]["minLikes"], 500)
+
+        # Facebook Posts
+        fb = migrate.migrate_job(
+            "apify/facebook-posts-scraper",
+            {"startUrls": [{"url": "https://www.facebook.com/NASA"}], "resultsLimit": 40},
+        )
+        self.assertEqual(fb["actorId"], "deepmine/facebook-posts-scraper")
+        self.assertTrue(fb["input"]["apifyCompatible"])
+
+        # Meta Ad Library
+        ads = migrate.migrate_job(
+            "apify/facebook-ads-scraper",
+            {"startUrls": ["https://www.facebook.com/ads/library/?q=coffee"], "resultsLimit": 100},
+        )
+        self.assertEqual(ads["actorId"], "deepmine/meta-ad-library-scraper")
+        self.assertEqual(ads["input"]["startUrls"], [{"url": "https://www.facebook.com/ads/library/?q=coffee"}])
+        self.assertEqual(ads["input"]["maxAdsPerQuery"], 100)
+
+        # YouTube Transcripts
+        yt = migrate.migrate_job(
+            "pintostudio/youtube-transcript-scraper",
+            {"videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "language": "en"},
+        )
+        self.assertEqual(yt["actorId"], "deepmine/youtube-transcript-scraper")
+        self.assertEqual(yt["input"]["urls"], ["https://www.youtube.com/watch?v=dQw4w9WgXcQ"])
+        self.assertEqual(yt["input"]["languages"], ["en"])
+
+        # LinkedIn Posts (strips session cookies)
+        li = migrate.migrate_job(
+            "harvestapi/linkedin-post-search",
+            {"searchQueries": ["b2b"], "scrapeComments": True, "li_at": "FAKE_COOKIE"},
+        )
+        self.assertEqual(li["actorId"], "deepmine/linkedin-post-search")
+        self.assertTrue(li["input"]["includeComments"])
+        self.assertNotIn("li_at", li["input"])
+        self.assertEqual(len(li["warnings"]), 1)
+
+        # LinkedIn Jobs
+        jobs = migrate.migrate_job(
+            "bebity/linkedin-jobs-scraper",
+            {"title": "Backend Engineer", "location": "Remote", "rows": 50},
+        )
+        self.assertEqual(jobs["actorId"], "deepmine/linkedin-jobs-search")
+        self.assertEqual(jobs["input"]["keywords"], "Backend Engineer")
+        self.assertEqual(jobs["input"]["maxResults"], 50)
+
+    def test_unknown_actor_passthrough(self):
+        unknown = migrate.migrate_job("other/custom-actor", {"k": "v"})
+        self.assertFalse(unknown["matched"])
+        self.assertEqual(unknown["actorId"], "other/custom-actor")
+        self.assertEqual(unknown["input"], {"k": "v"})
+        self.assertEqual(len(unknown["warnings"]), 1)
+
+    def test_estimate_savings(self):
+        est = migrate.estimate_savings("apify/instagram-reel-scraper", 100_000, "business")
+        self.assertEqual(est["currentMonthlyUsd"], 100.0)
+        self.assertEqual(est["targetMonthlyUsd"], 39.0)
+        self.assertEqual(est["monthlySavingsUsd"], 61.0)
+        self.assertEqual(est["annualSavingsUsd"], 732.0)
+        self.assertEqual(est["savingsPct"], 61.0)
+
+        est_yt = migrate.estimate_savings("starvibe/youtube-video-transcript", 1_000_000, "business")
+        self.assertEqual(est_yt["monthlySavingsUsd"], 4710.0)
+
+    def test_cli_and_js_parity(self):
+        cases = [
+            ("apify/instagram-reel-scraper", {"username": ["natgeo"], "resultsLimit": 20, "includeDownloadedVideo": True}),
+            ("compass/crawler-google-places", {"searchStringsArray": ["dentist"], "locationQuery": "Austin, TX"}),
+            ("clockworks/tiktok-scraper", {"hashtags": ["booktok"], "resultsPerPage": 30, "leastDiggs": 500}),
+            ("apify/facebook-posts-scraper", {"startUrls": [{"url": "https://www.facebook.com/NASA"}], "resultsLimit": 20}),
+            ("apify/facebook-ads-scraper", {"urls": ["https://www.facebook.com/ads/library/?q=coffee"], "resultsLimit": 50}),
+            ("streamers/youtube-scraper", {"searchQueries": ["n8n"], "maxResults": 10, "downloadSubtitles": True}),
+            ("pintostudio/youtube-transcript-scraper", {"videoUrl": "https://www.youtube.com/watch?v=abc", "language": "en"}),
+            ("harvestapi/linkedin-post-search", {"searchQueries": ["outbound"], "scrapeComments": True}),
+            ("curious_coder/linkedin-jobs-scraper", {"urls": ["https://www.linkedin.com/jobs/search/?keywords=ai"], "count": 25}),
+        ]
+        for actor_id, payload in cases:
+            py_res = migrate.migrate_job(actor_id, payload)
+            js_raw = subprocess.check_output(
+                ["node", str(REPO_ROOT / "migrate.mjs"), actor_id, json.dumps(payload)],
+                text=True,
+            )
+            js_res = json.loads(js_raw)
+            self.assertEqual(py_res, js_res, f"JS/Python parity mismatch for {actor_id}")
+
+        # Verify Python CLI directly too
+        py_cli = subprocess.check_output(
+            [sys.executable, str(REPO_ROOT / "migrate.py"), "--estimate", "compass/crawler-google-places", "100000"],
+            text=True,
+        )
+        self.assertEqual(json.loads(py_cli)["monthlySavingsUsd"], 131.0)
+
+    def test_n8n_templates_valid_and_clean(self):
+        templates_dir = REPO_ROOT / "n8n-templates"
+        expected = {
+            "google-maps-b2b-lead-enricher.json": "deepmine~google-maps-scraper",
+            "instagram-reels-competitor-monitor.json": "deepmine~instagram-reels-scraper",
+            "meta-ad-library-spy.json": "deepmine~meta-ad-library-scraper",
+            "youtube-transcript-ai-pipeline.json": "deepmine~youtube-transcript-scraper",
+            "tiktok-viral-trend-tracker.json": "deepmine~tiktok-scraper",
+        }
+        for fname, expected_slug in expected.items():
+            raw = (templates_dir / fname).read_text(encoding="utf-8")
+            self.assertNotIn("\u2014", raw)
+            self.assertIsNone(re.search(r"apify_api_[A-Za-z0-9]{10,}", raw))
+            self.assertIsNone(re.search(r"sk-[A-Za-z0-9_-]{12,}", raw))
+            wf = json.loads(raw)
+            start = next(n for n in wf["nodes"] if n["name"] == "Start Actor")
+            self.assertIn(f"/acts/{expected_slug}/runs", start["parameters"]["url"])
+            self.assertIn("maxTotalChargeUsd=", start["parameters"]["url"])
+            json.loads(start["parameters"]["jsonBody"])
+
+
+if __name__ == "__main__":
+    unittest.main()

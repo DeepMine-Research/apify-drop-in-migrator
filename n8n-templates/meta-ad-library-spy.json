@@ -1,0 +1,421 @@
+{
+  "name": "Meta Ad Library Spy (Sheets + Slack)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Meta Ad Library Spy\n\n1. Add an HTTP Bearer credential with your Apify API token and select it on the 3 Apify HTTP nodes.\n2. Set keywords in `searchQueries`, or add brand pages to `advertisers`.\n3. Set your Google Sheet ID and Slack channel.\n\nRuns daily at 09:00 UTC. A likely winner is an ad running 30+ days or with 5+ variants. `maxTotalChargeUsd=0.50` caps spend per run.\n\nComing from another Ad Library Actor? Put your Ad Library search URLs in `startUrls`.",
+        "height": 360,
+        "width": 420
+      },
+      "id": "7cfd38e5-6fed-555c-a8b1-0b2a40ee664a",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "0c3980e7-f382-5dbd-8424-7c3366c36da9",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "6f37d0a6-9e65-5b81-8332-943bf72ee3fc",
+      "name": "Run Manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deepmine~meta-ad-library-scraper/runs?timeout=600&maxTotalChargeUsd=0.50",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"searchQueries\": [\n    \"REPLACE_with_your_category e.g. protein powder\"\n  ],\n  \"country\": \"US\",\n  \"activeStatus\": \"active\",\n  \"maxAdsPerQuery\": 200\n}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "595799c5-4d81-5e5f-8e4a-4c6240744819",
+      "name": "Start Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        100
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Apify API token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 15,
+        "unit": "seconds"
+      },
+      "id": "8d9ac224-98d1-5edb-a05e-905e0b9bfc76",
+      "name": "Wait 15 Seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        460,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "=https://api.apify.com/v2/actor-runs/{{ $json.data.id }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "f0164bb3-2ee6-50e8-bd36-d7dc7d0ea914",
+      "name": "Get Run Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        100
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Apify API token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d5bbc16b-6d51-5d08-bffe-519bebeda969",
+              "leftValue": "={{ ['READY', 'RUNNING', 'TIMING-OUT', 'ABORTING'].includes($json.data.status) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "165ef68f-7822-5797-ac7d-3336067b3472",
+      "name": "Run Still Active?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        900,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const run = $input.first().json.data;\nif (run?.status !== 'SUCCEEDED' || !run.defaultDatasetId) {\n  throw new Error('Apify run ended with ' + (run?.status ?? 'unknown status') + '.');\n}\nreturn [{ json: { datasetId: run.defaultDatasetId, runId: run.id } }];"
+      },
+      "id": "f7b0eb13-2bdf-55a1-97de-0b55004330f7",
+      "name": "Check Run Succeeded",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.datasetId }}/items?clean=true&limit=1000",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "e61b541e-fde0-51e3-b196-d5db29e654dc",
+      "name": "Read Dataset",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        200
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Apify API token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.first().json.body;\nif (!Array.isArray(rows)) throw new Error('Expected an Apify dataset array.');\nconst num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);\nconst text = (v) => (typeof v === 'string' ? v.trim() : '');\nconst out = [];\nfor (const ad of rows) {\n  const id = text(ad.adArchiveId) || text(ad.adLibraryUrl);\n  if (!id) continue;\n  const days = num(ad.daysActive);\n  out.push({ ad_id: id, page: text(ad.pageName), headline: text(ad.headline), text: text(ad.adTextSnippet || ad.adText).slice(0, 300),\n    cta: text(ad.ctaText), format: text(ad.format), platforms: Array.isArray(ad.platforms) ? ad.platforms.join(', ') : text(ad.platforms),\n    landing_url: text(ad.landingUrl), started_at: text(ad.startedAt), days_active: days, variants: num(ad.collationCount) || 1,\n    is_active: ad.isActive === true, likely_winner: days >= 30 || num(ad.collationCount) >= 5,\n    new_this_week: days > 0 && days <= 7, ad_library_url: text(ad.adLibraryUrl), checked_at: new Date().toISOString() });\n}\nreturn out.map((json) => ({ json }));"
+      },
+      "id": "c4f743e2-5819-5132-a7be-2662dd6b7646",
+      "name": "Find Winning Ads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Meta Ads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "ad_id"
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "8758c508-05ee-501c-89c5-975f3bf82c10",
+      "name": "Upsert Ads in Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1780,
+        200
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const all = $input.all().map((i) => i.json);\nconst winners = all.filter((a) => a.likely_winner).sort((a, b) => b.days_active - a.days_active).slice(0, 5);\nconst fresh = all.filter((a) => a.new_this_week).slice(0, 5);\nif (!winners.length && !fresh.length) return [];\nconst fmt = (a) => `- ${a.page}: \"${a.headline || a.text.slice(0, 60)}\" (${a.days_active} days, ${a.variants} variants) ${a.ad_library_url}`;\nreturn [{ json: { text: `Long-running ads (likely winners):\\n${winners.map(fmt).join('\\n') || '- none'}\\n\\nNew this week:\\n${fresh.map(fmt).join('\\n') || '- none'}` } }];"
+      },
+      "id": "cd7971ff-7b7e-52ae-8017-fc39819bd09e",
+      "name": "Build Ads Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "0c57ed65-702d-5035-9f49-525cc3aedb61",
+      "name": "Post Ads Digest to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2220,
+        0
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Start Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Manually": {
+      "main": [
+        [
+          {
+            "node": "Start Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Actor": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 15 Seconds": {
+      "main": [
+        [
+          {
+            "node": "Get Run Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Run Status": {
+      "main": [
+        [
+          {
+            "node": "Run Still Active?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Still Active?": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Run Succeeded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Run Succeeded": {
+      "main": [
+        [
+          {
+            "node": "Read Dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Dataset": {
+      "main": [
+        [
+          {
+            "node": "Find Winning Ads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Winning Ads": {
+      "main": [
+        [
+          {
+            "node": "Upsert Ads in Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build Ads Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Ads Digest": {
+      "main": [
+        [
+          {
+            "node": "Post Ads Digest to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "executionTimeout": 900
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -1,0 +1,670 @@
+#!/usr/bin/env python3
+"""apify-drop-in-migrator (Python 3)
+
+Translate legacy Apify Actor IDs and input JSON payloads into drop-in
+Preternix (deepmine/*) Actors across Instagram, Google Maps, TikTok,
+Facebook/Meta, YouTube, and LinkedIn.
+
+Verified Store list prices: December 8, 2026 (USD per 1,000 results, base tier).
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import os
+import re
+import sys
+from decimal import Decimal
+from typing import Any, Callable
+
+PRICE_VERIFIED_DATE = "2026-12-08"
+
+
+def _to_string_array(value: Any) -> list[str]:
+    if isinstance(value, list):
+        out: list[str] = []
+        for item in value:
+            if isinstance(item, str) and item.strip():
+                out.append(item.strip())
+            elif isinstance(item, dict) and isinstance(item.get("url"), str) and item["url"].strip():
+                out.append(item["url"].strip())
+        return out
+    if isinstance(value, str) and value.strip():
+        return [value.strip()]
+    return []
+
+
+def _to_request_objects(value: Any) -> list[dict[str, Any]]:
+    if not isinstance(value, list):
+        if isinstance(value, str) and value.strip():
+            return [{"url": value.strip()}]
+        return []
+    out: list[dict[str, Any]] = []
+    for item in value:
+        if isinstance(item, str) and item.strip():
+            out.append({"url": item.strip()})
+        elif isinstance(item, dict) and isinstance(item.get("url"), str) and item["url"].strip():
+            copied = copy.deepcopy(item)
+            copied["url"] = copied["url"].strip()
+            out.append(copied)
+    return out
+
+
+def _merge_unique_strings(existing: Any, incoming: list[str]) -> list[str]:
+    seen: set[str] = set()
+    out: list[str] = []
+    for item in [*_to_string_array(existing), *_to_string_array(incoming)]:
+        if item not in seen:
+            seen.add(item)
+            out.append(item)
+    return out
+
+
+def _transform_ig_profile(src: dict[str, Any], out: dict[str, Any], _warnings: list[str], _options: dict[str, Any]) -> None:
+    if src.get("includeAboutSection") is True:
+        out.pop("includeAboutSection", None)
+        out["includeDetails"] = True
+        out["includeContactDetails"] = True
+    elif "includeAboutSection" in out:
+        out.pop("includeAboutSection", None)
+    if "usernames" in out:
+        out["usernames"] = _to_string_array(out["usernames"])
+
+
+def _transform_ig_reels(src: dict[str, Any], out: dict[str, Any], warnings: list[str], _options: dict[str, Any]) -> None:
+    if any(k in out for k in ("username", "usernames", "directUrls")):
+        merged = _merge_unique_strings(
+            out.get("profiles"),
+            [
+                *_to_string_array(out.pop("username", None)),
+                *_to_string_array(out.pop("usernames", None)),
+                *_to_string_array(out.pop("directUrls", None)),
+            ],
+        )
+        if merged:
+            out["profiles"] = merged
+    if src.get("includeSharesCount") is True:
+        warnings.append(
+            "includeSharesCount is accepted at $0 extra charge; public runs do not expose logged-in share counts."
+        )
+
+
+def _transform_ig_reel_transcript(
+    _src: dict[str, Any], out: dict[str, Any], _warnings: list[str], _options: dict[str, Any]
+) -> None:
+    if any(k in out for k in ("urls", "reelUrls", "username")):
+        merged = _merge_unique_strings(
+            out.get("profiles"),
+            [
+                *_to_string_array(out.pop("urls", None)),
+                *_to_string_array(out.pop("reelUrls", None)),
+                *_to_string_array(out.pop("username", None)),
+            ],
+        )
+        if merged:
+            out["profiles"] = merged
+    if "includeTranscript" not in out:
+        out["includeTranscript"] = True
+
+
+def _transform_gmaps_compass(
+    src: dict[str, Any], out: dict[str, Any], warnings: list[str], _options: dict[str, Any]
+) -> None:
+    if "maxLeadsEnrichmentDepartments" in out or "scrapeContacts" in src:
+        out["scrapeContacts"] = src.get("scrapeContacts") is not False
+        out.pop("maxLeadsEnrichmentDepartments", None)
+    if src.get("allPlacesNoSearchAction"):
+        warnings.append(
+            "allPlacesNoSearchAction is not supported; supply searchStringsArray or categoryFilterWords instead."
+        )
+
+
+def _transform_gmaps_contacts(
+    _src: dict[str, Any], out: dict[str, Any], _warnings: list[str], _options: dict[str, Any]
+) -> None:
+    if "scrapeContacts" not in out:
+        out["scrapeContacts"] = True
+
+
+def _transform_fb_posts(
+    _src: dict[str, Any], out: dict[str, Any], _warnings: list[str], options: dict[str, Any]
+) -> None:
+    if options.get("apify_compatible", True) is not False and "apifyCompatible" not in out:
+        out["apifyCompatible"] = True
+
+
+def _transform_meta_ads(
+    _src: dict[str, Any], out: dict[str, Any], _warnings: list[str], _options: dict[str, Any]
+) -> None:
+    if "startUrls" in out:
+        out["startUrls"] = _to_request_objects(out["startUrls"])
+
+
+def _transform_youtube(
+    src: dict[str, Any], out: dict[str, Any], _warnings: list[str], _options: dict[str, Any]
+) -> None:
+    if "downloadSubtitles" in out:
+        want_subs = bool(src.get("downloadSubtitles"))
+        out.pop("downloadSubtitles", None)
+        if want_subs and "subtitlesMode" not in out:
+            out["subtitlesMode"] = "all"
+
+
+def _transform_youtube_transcript(
+    _src: dict[str, Any], out: dict[str, Any], _warnings: list[str], _options: dict[str, Any]
+) -> None:
+    merged = _merge_unique_strings(
+        out.get("urls"),
+        [
+            *_to_string_array(out.pop("youtube_url", None)),
+            *_to_string_array(out.pop("videoUrl", None)),
+            *_to_string_array(out.pop("videoUrls", None)),
+            *_to_string_array(out.pop("startUrls", None)),
+        ],
+    )
+    if merged:
+        out["urls"] = merged
+    lang = out.get("language")
+    if isinstance(lang, str) and lang.strip():
+        out["languages"] = _merge_unique_strings(out.get("languages"), [lang.strip()])
+        out.pop("language", None)
+
+
+def _transform_linkedin_posts_harvest(
+    src: dict[str, Any], out: dict[str, Any], warnings: list[str], _options: dict[str, Any]
+) -> None:
+    for secret_key in ("cookie", "cookies", "li_at"):
+        if secret_key in out:
+            out.pop(secret_key, None)
+            warnings.append(
+                f"Removed {secret_key}: deepmine/linkedin-post-search reads public posts without cookies or login."
+            )
+    if src.get("scrapeReactions") is True:
+        out.pop("scrapeReactions", None)
+        warnings.append(
+            "Removed scrapeReactions: reaction totals and reactionsByType are returned automatically without login; individual reactor lists require sign-in."
+        )
+    elif "scrapeReactions" in out:
+        out.pop("scrapeReactions", None)
+
+
+def _transform_linkedin_posts_apimaestro(
+    _src: dict[str, Any], out: dict[str, Any], _warnings: list[str], _options: dict[str, Any]
+) -> None:
+    if "keyword" in out or "keywords" in out:
+        merged = _merge_unique_strings(
+            out.get("searchQueries"),
+            [
+                *_to_string_array(out.pop("keyword", None)),
+                *_to_string_array(out.pop("keywords", None)),
+            ],
+        )
+        if merged:
+            out["searchQueries"] = merged
+
+
+def _transform_linkedin_profile(
+    _src: dict[str, Any], out: dict[str, Any], _warnings: list[str], _options: dict[str, Any]
+) -> None:
+    if "profileUrls" in out:
+        out["profileUrls"] = _to_string_array(out["profileUrls"])
+
+
+def _transform_linkedin_jobs_urls(
+    _src: dict[str, Any], out: dict[str, Any], _warnings: list[str], _options: dict[str, Any]
+) -> None:
+    if "searchUrls" in out:
+        out["searchUrls"] = _to_string_array(out["searchUrls"])
+
+
+TransformFn = Callable[[dict[str, Any], dict[str, Any], list[str], dict[str, Any]], None]
+
+MIGRATION_MAP: dict[str, dict[str, Any]] = {
+    # --- Instagram ---
+    "apify/instagram-scraper": {
+        "platform": "Instagram",
+        "target": "deepmine/instagram-scraper",
+        "pricing": {"currentFreePer1k": 2.7, "currentBusinessPer1k": 1.5, "targetFreePer1k": 1.15, "targetBusinessPer1k": 0.69},
+        "renames": {},
+    },
+    "apify/instagram-profile-scraper": {
+        "platform": "Instagram",
+        "target": "deepmine/instagram-profile-scraper",
+        "pricing": {"currentFreePer1k": 2.6, "currentBusinessPer1k": 1.6, "targetFreePer1k": 1.09, "targetBusinessPer1k": 0.49},
+        "renames": {"resultsLimit": "maxResults"},
+        "transform": _transform_ig_profile,
+    },
+    "apify/instagram-reel-scraper": {
+        "platform": "Instagram",
+        "target": "deepmine/instagram-reels-scraper",
+        "pricing": {"currentFreePer1k": 2.6, "currentBusinessPer1k": 1.0, "targetFreePer1k": 0.69, "targetBusinessPer1k": 0.39},
+        "renames": {
+            "resultsLimit": "maxReelsPerProfile",
+            "includeDownloadedVideo": "includeVideoUrl",
+        },
+        "transform": _transform_ig_reels,
+    },
+    "apify/instagram-search-scraper": {
+        "platform": "Instagram",
+        "target": "deepmine/instagram-search-scraper",
+        "pricing": {"currentFreePer1k": 2.7, "currentBusinessPer1k": 1.5, "targetFreePer1k": 0.59, "targetBusinessPer1k": 0.35},
+        "renames": {"enhanceUserSearchWithFacebookPage": "enhancedDetails"},
+    },
+    "apify/instagram-hashtag-scraper": {
+        "platform": "Instagram",
+        "target": "deepmine/instagram-hashtag-scraper",
+        "pricing": {"currentFreePer1k": 2.6, "currentBusinessPer1k": 1.9, "targetFreePer1k": 0.49, "targetBusinessPer1k": 0.29},
+        "renames": {},
+    },
+    "apify/instagram-comment-scraper": {
+        "platform": "Instagram",
+        "target": "deepmine/instagram-comments-scraper",
+        "pricing": {"currentFreePer1k": 2.6, "currentBusinessPer1k": 1.9, "targetFreePer1k": 0.49, "targetBusinessPer1k": 0.39},
+        "renames": {},
+    },
+    "steadyfetch/instagram-reel-transcript-scraper": {
+        "platform": "Instagram",
+        "target": "deepmine/instagram-reel-transcript-scraper",
+        "pricing": {"currentFreePer1k": 15.0, "currentBusinessPer1k": 10.0, "targetFreePer1k": 0.75, "targetBusinessPer1k": 0.5},
+        "renames": {"resultsLimit": "maxReelsPerProfile"},
+        "transform": _transform_ig_reel_transcript,
+    },
+    # --- Google Maps ---
+    "compass/crawler-google-places": {
+        "platform": "Google Maps",
+        "target": "deepmine/google-maps-scraper",
+        "pricing": {"currentFreePer1k": 4.0, "currentBusinessPer1k": 1.5, "targetFreePer1k": 0.39, "targetBusinessPer1k": 0.19},
+        "renames": {},
+        "transform": _transform_gmaps_compass,
+    },
+    "lukaskrivka/google-maps-with-contact-details": {
+        "platform": "Google Maps",
+        "target": "deepmine/google-maps-scraper",
+        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 2.1, "targetFreePer1k": 0.39, "targetBusinessPer1k": 0.19},
+        "renames": {},
+        "transform": _transform_gmaps_contacts,
+    },
+    # --- TikTok ---
+    "clockworks/tiktok-scraper": {
+        "platform": "TikTok",
+        "target": "deepmine/tiktok-scraper",
+        "pricing": {"currentFreePer1k": 3.7, "currentBusinessPer1k": 1.7, "targetFreePer1k": 0.28, "targetBusinessPer1k": 0.19},
+        "renames": {
+            "postURLs": "startUrls",
+            "resultsPerPage": "resultsPerInput",
+            "profileScrapeSections": "profileSections",
+            "oldestPostDateUnified": "postedAfter",
+            "newestPostDate": "postedBefore",
+            "leastDiggs": "minLikes",
+            "mostDiggs": "maxLikes",
+            "videoSearchSorting": "sortOrder",
+            "videoSearchDateFilter": "datePosted",
+            "shouldDownloadSubtitles": "includeSubtitles",
+        },
+    },
+    "clockworks/tiktok-profile-scraper": {
+        "platform": "TikTok",
+        "target": "deepmine/tiktok-profile-videos",
+        "pricing": {"currentFreePer1k": 3.0, "currentBusinessPer1k": 1.0, "targetFreePer1k": 0.22, "targetBusinessPer1k": 0.14},
+        "renames": {
+            "resultsPerPage": "maxVideosPerProfile",
+            "profileScrapeSections": "profileSections",
+            "oldestPostDateUnified": "postedAfter",
+            "newestPostDate": "postedBefore",
+            "leastDiggs": "minLikes",
+            "mostDiggs": "maxLikes",
+        },
+    },
+    # --- Facebook & Meta Ad Library ---
+    "apify/facebook-posts-scraper": {
+        "platform": "Facebook",
+        "target": "deepmine/facebook-posts-scraper",
+        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 2.0, "targetFreePer1k": 1.79, "targetBusinessPer1k": 0.79},
+        "renames": {},
+        "transform": _transform_fb_posts,
+    },
+    "apify/facebook-pages-scraper": {
+        "platform": "Facebook",
+        "target": "deepmine/facebook-pages-scraper",
+        "pricing": {"currentFreePer1k": 12.0, "currentBusinessPer1k": 5.4, "targetFreePer1k": 0.99, "targetBusinessPer1k": 0.65},
+        "renames": {"urls": "startUrls"},
+    },
+    "apify/facebook-comments-scraper": {
+        "platform": "Facebook",
+        "target": "deepmine/facebook-comments-scraper",
+        "pricing": {"currentFreePer1k": 2.5, "currentBusinessPer1k": 1.4, "targetFreePer1k": 0.29, "targetBusinessPer1k": 0.19},
+        "renames": {},
+    },
+    "apify/facebook-groups-scraper": {
+        "platform": "Facebook",
+        "target": "deepmine/facebook-groups-scraper",
+        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 2.6, "targetFreePer1k": 0.99, "targetBusinessPer1k": 0.59},
+        "renames": {},
+    },
+    "apify/facebook-reels-scraper": {
+        "platform": "Facebook",
+        "target": "deepmine/facebook-reels-scraper",
+        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 3.16, "targetFreePer1k": 1.39, "targetBusinessPer1k": 0.79},
+        "renames": {},
+    },
+    "apify/facebook-ads-scraper": {
+        "platform": "Meta Ad Library",
+        "target": "deepmine/meta-ad-library-scraper",
+        "pricing": {"currentFreePer1k": 5.8, "currentBusinessPer1k": 3.4, "targetFreePer1k": 0.55, "targetBusinessPer1k": 0.34},
+        "renames": {
+            "urls": "startUrls",
+            "resultsLimit": "maxAdsPerQuery",
+            "isDetailsPerAd": "includeAdDetails",
+        },
+        "transform": _transform_meta_ads,
+    },
+    "curious_coder/facebook-ads-library-scraper": {
+        "platform": "Meta Ad Library",
+        "target": "deepmine/meta-ad-library-scraper",
+        "pricing": {"currentFreePer1k": 0.75, "currentBusinessPer1k": 0.75, "targetFreePer1k": 0.55, "targetBusinessPer1k": 0.34},
+        "renames": {
+            "urls": "startUrls",
+            "count": "maxAdsPerQuery",
+            "limitPerSource": "maxAdsPerQuery",
+            "scrapeAdDetails": "includeAdDetails",
+        },
+        "transform": _transform_meta_ads,
+    },
+    # --- YouTube ---
+    "streamers/youtube-scraper": {
+        "platform": "YouTube",
+        "target": "deepmine/youtube-scraper",
+        "pricing": {"currentFreePer1k": 4.0, "currentBusinessPer1k": 2.4, "targetFreePer1k": 1.99, "targetBusinessPer1k": 1.19},
+        "renames": {},
+        "transform": _transform_youtube,
+    },
+    "pintostudio/youtube-transcript-scraper": {
+        "platform": "YouTube",
+        "target": "deepmine/youtube-transcript-scraper",
+        "pricing": {"currentFreePer1k": 10.0, "currentBusinessPer1k": 10.0, "targetFreePer1k": 0.49, "targetBusinessPer1k": 0.29},
+        "renames": {},
+        "transform": _transform_youtube_transcript,
+    },
+    "starvibe/youtube-video-transcript": {
+        "platform": "YouTube",
+        "target": "deepmine/youtube-transcript-scraper",
+        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 5.0, "targetFreePer1k": 0.49, "targetBusinessPer1k": 0.29},
+        "renames": {},
+        "transform": _transform_youtube_transcript,
+    },
+    # --- LinkedIn ---
+    "harvestapi/linkedin-post-search": {
+        "platform": "LinkedIn",
+        "target": "deepmine/linkedin-post-search",
+        "pricing": {"currentFreePer1k": 2.0, "currentBusinessPer1k": 1.5, "targetFreePer1k": 0.59, "targetBusinessPer1k": 0.29},
+        "renames": {"scrapeComments": "includeComments"},
+        "transform": _transform_linkedin_posts_harvest,
+    },
+    "apimaestro/linkedin-posts-search-scraper-no-cookies": {
+        "platform": "LinkedIn",
+        "target": "deepmine/linkedin-post-search",
+        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 5.0, "targetFreePer1k": 0.59, "targetBusinessPer1k": 0.29},
+        "renames": {
+            "total_posts": "maxPosts",
+            "date_filter": "postedLimit",
+            "sort_type": "sortBy",
+        },
+        "transform": _transform_linkedin_posts_apimaestro,
+    },
+    "harvestapi/linkedin-profile-scraper": {
+        "platform": "LinkedIn",
+        "target": "deepmine/linkedin-profile-scraper",
+        "pricing": {"currentFreePer1k": 4.0, "currentBusinessPer1k": 3.2, "targetFreePer1k": 1.49, "targetBusinessPer1k": 0.99},
+        "renames": {
+            "queries": "profileUrls",
+            "urls": "profileUrls",
+        },
+        "transform": _transform_linkedin_profile,
+    },
+    "curious_coder/linkedin-jobs-scraper": {
+        "platform": "LinkedIn",
+        "target": "deepmine/linkedin-jobs-search",
+        "pricing": {"currentFreePer1k": None, "currentBusinessPer1k": None, "targetFreePer1k": 0.35, "targetBusinessPer1k": 0.19},
+        "renames": {
+            "urls": "searchUrls",
+            "count": "maxResults",
+            "scrapeCompany": "includeCompanyDetails",
+        },
+        "transform": _transform_linkedin_jobs_urls,
+    },
+    "bebity/linkedin-jobs-scraper": {
+        "platform": "LinkedIn",
+        "target": "deepmine/linkedin-jobs-search",
+        "pricing": {"currentFreePer1k": None, "currentBusinessPer1k": None, "targetFreePer1k": 0.35, "targetBusinessPer1k": 0.19},
+        "renames": {
+            "title": "keywords",
+            "rows": "maxResults",
+            "publishedAt": "postedWithin",
+        },
+    },
+}
+
+DROP_IN: dict[str, str] = {src: cfg["target"] for src, cfg in MIGRATION_MAP.items()}
+
+
+def normalize_actor_id(actor_id: str) -> str:
+    if not isinstance(actor_id, str):
+        return ""
+    clean = actor_id.strip()
+    clean = re.sub(r"^https?://(?:www\.)?apify\.com/", "", clean, flags=re.IGNORECASE)
+    clean = clean.rstrip("/")
+    if "~" in clean and "/" not in clean:
+        clean = clean.replace("~", "/", 1)
+    return clean.lower()
+
+
+def to_rest_actor_id(actor_id: str) -> str:
+    return normalize_actor_id(actor_id).replace("/", "~", 1)
+
+
+def migrate_job(
+    actor_id: str,
+    run_input: dict[str, Any] | None = None,
+    *,
+    apify_compatible: bool = True,
+) -> dict[str, Any]:
+    source_actor_id = normalize_actor_id(actor_id)
+    spec = MIGRATION_MAP.get(source_actor_id)
+    raw_input = run_input if isinstance(run_input, dict) else {}
+
+    if not spec:
+        return {
+            "sourceActorId": source_actor_id,
+            "actorId": source_actor_id,
+            "restEndpoint": (
+                f"https://api.apify.com/v2/acts/{to_rest_actor_id(source_actor_id)}/run-sync-get-dataset-items"
+                if source_actor_id
+                else None
+            ),
+            "matched": False,
+            "platform": None,
+            "input": copy.deepcopy(raw_input),
+            "warnings": [f'No drop-in mapping found for "{source_actor_id}". Returning input unchanged.'],
+            "pricing": None,
+        }
+
+    out: dict[str, Any] = {}
+    renames = spec.get("renames", {})
+    for key, value in raw_input.items():
+        target_key = renames.get(key, key)
+        if target_key not in out:
+            out[target_key] = copy.deepcopy(value)
+
+    warnings: list[str] = []
+    transform: TransformFn | None = spec.get("transform")
+    if callable(transform):
+        transform(raw_input, out, warnings, {"apify_compatible": apify_compatible})
+
+    return {
+        "sourceActorId": source_actor_id,
+        "actorId": spec["target"],
+        "restEndpoint": f"https://api.apify.com/v2/acts/{to_rest_actor_id(spec['target'])}/run-sync-get-dataset-items",
+        "matched": True,
+        "platform": spec["platform"],
+        "input": out,
+        "warnings": warnings,
+        "pricing": {**spec["pricing"], "verifiedDate": PRICE_VERIFIED_DATE},
+    }
+
+
+def estimate_savings(actor_id: str, monthly_rows: int | float, plan: str = "business") -> dict[str, Any]:
+    source_actor_id = normalize_actor_id(actor_id)
+    spec = MIGRATION_MAP.get(source_actor_id)
+    if isinstance(monthly_rows, bool) or not isinstance(monthly_rows, (int, float)) or monthly_rows < 0:
+        raise ValueError("monthly_rows must be a non-negative number.")
+    normalized_plan = "free" if str(plan).lower() == "free" else "business"
+
+    if not spec:
+        return {
+            "matched": False,
+            "sourceActorId": source_actor_id,
+            "targetActorId": None,
+            "plan": normalized_plan,
+            "monthlyRows": monthly_rows,
+            "currentMonthlyUsd": None,
+            "targetMonthlyUsd": None,
+            "monthlySavingsUsd": None,
+            "annualSavingsUsd": None,
+            "savingsPct": None,
+            "verifiedDate": PRICE_VERIFIED_DATE,
+        }
+
+    pricing = spec["pricing"]
+    current_rate = pricing["currentFreePer1k"] if normalized_plan == "free" else pricing["currentBusinessPer1k"]
+    target_rate = pricing["targetFreePer1k"] if normalized_plan == "free" else pricing["targetBusinessPer1k"]
+    target_monthly = round((target_rate * monthly_rows) / 1000, 2)
+
+    if current_rate is None:
+        return {
+            "matched": True,
+            "sourceActorId": source_actor_id,
+            "targetActorId": spec["target"],
+            "plan": normalized_plan,
+            "monthlyRows": monthly_rows,
+            "currentMonthlyUsd": None,
+            "targetMonthlyUsd": target_monthly,
+            "monthlySavingsUsd": None,
+            "annualSavingsUsd": None,
+            "savingsPct": None,
+            "verifiedDate": PRICE_VERIFIED_DATE,
+        }
+
+    current_monthly = round((current_rate * monthly_rows) / 1000, 2)
+    monthly_savings = round(current_monthly - target_monthly, 2)
+    annual_savings = round(monthly_savings * 12, 2)
+    savings_pct = round(((current_rate - target_rate) / current_rate) * 100, 1) if current_rate > 0 else 0.0
+
+    return {
+        "matched": True,
+        "sourceActorId": source_actor_id,
+        "targetActorId": spec["target"],
+        "plan": normalized_plan,
+        "monthlyRows": monthly_rows,
+        "currentMonthlyUsd": current_monthly,
+        "targetMonthlyUsd": target_monthly,
+        "monthlySavingsUsd": monthly_savings,
+        "annualSavingsUsd": annual_savings,
+        "savingsPct": savings_pct,
+        "verifiedDate": PRICE_VERIFIED_DATE,
+    }
+
+
+def run_migrated(
+    client: Any,
+    actor_id: str,
+    run_input: dict[str, Any] | None = None,
+    *,
+    max_total_charge_usd: Decimal = Decimal("0.5"),
+    apify_compatible: bool = True,
+) -> dict[str, Any]:
+    job = migrate_job(actor_id, run_input, apify_compatible=apify_compatible)
+    run = client.actor(job["actorId"]).call(
+        run_input=job["input"],
+        max_total_charge_usd=max_total_charge_usd,
+    )
+    items = client.dataset(run["defaultDatasetId"]).list_items().items
+    return {
+        "actorId": job["actorId"],
+        "status": run["status"],
+        "datasetId": run["defaultDatasetId"],
+        "warnings": job["warnings"],
+        "items": items,
+    }
+
+
+def _print_list() -> None:
+    print(f"Supported Apify drop-in migrations (verified {PRICE_VERIFIED_DATE}, USD per 1k base results):\n")
+    for source, spec in MIGRATION_MAP.items():
+        p = spec["pricing"]
+        cur = (
+            f"${p['currentFreePer1k']:.2f} Free / ${p['currentBusinessPer1k']:.2f} Bus"
+            if p["currentFreePer1k"] is not None
+            else "check Store"
+        )
+        tgt = f"${p['targetFreePer1k']:.2f} Free / ${p['targetBusinessPer1k']:.2f} Bus"
+        print(f"{spec['platform']:<16} {source} -> {spec['target']}")
+        print(f"{'':<16} Current: {cur} | Drop-in: {tgt}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    if not args or "--help" in args or "-h" in args:
+        print(
+            "\n".join(
+                [
+                    "Usage:",
+                    "  python3 migrate.py <current-actor-id> '<input-json>'",
+                    "  python3 migrate.py --list",
+                    "  python3 migrate.py --estimate <current-actor-id> <monthly-rows> [--plan free|business]",
+                    "  APIFY_TOKEN=... python3 migrate.py --run <current-actor-id> '<input-json>' [--max-charge 0.5]",
+                ]
+            )
+        )
+        return 0
+
+    if args[0] == "--list":
+        _print_list()
+        return 0
+
+    if args[0] == "--estimate":
+        if len(args) < 3:
+            print("Usage: python3 migrate.py --estimate <current-actor-id> <monthly-rows> [--plan free|business]", file=sys.stderr)
+            return 1
+        actor_id = args[1]
+        rows = float(args[2])
+        plan = args[args.index("--plan") + 1] if "--plan" in args and args.index("--plan") + 1 < len(args) else "business"
+        print(json.dumps(estimate_savings(actor_id, int(rows) if rows.is_integer() else rows, plan), indent=2))
+        return 0
+
+    if args[0] == "--run":
+        if len(args) < 2:
+            print("Usage: APIFY_TOKEN=... python3 migrate.py --run <current-actor-id> '<input-json>'", file=sys.stderr)
+            return 1
+        token = os.environ.get("APIFY_TOKEN")
+        if not token:
+            print("Set APIFY_TOKEN in your environment to run against the Apify API.", file=sys.stderr)
+            return 1
+        actor_id = args[1]
+        raw_json = args[2] if len(args) > 2 and not args[2].startswith("--") else "{}"
+        charge = Decimal(args[args.index("--max-charge") + 1]) if "--max-charge" in args else Decimal("0.5")
+        from apify_client import ApifyClient
+
+        client = ApifyClient(token)
+        result = run_migrated(client, actor_id, json.loads(raw_json), max_total_charge_usd=charge)
+        print(f"{result['actorId']}: {result['status']}, {len(result['items'])} items")
+        return 0
+
+    actor_id = args[0]
+    raw_json = args[1] if len(args) > 1 else "{}"
+    print(json.dumps(migrate_job(actor_id, json.loads(raw_json)), indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,421 @@
+{
+  "name": "TikTok Viral Trend Tracker (Sheets + Slack)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## TikTok Viral Trend Tracker\n\n1. Add an HTTP Bearer credential with your Apify API token and select it on the 3 Apify HTTP nodes.\n2. Set your hashtags in **Start Actor** (you can also use `searchQueries` or `profiles`).\n3. Set your Google Sheet ID and Slack channel.\n\nRuns every 6 hours. Ranks videos by plays per hour since posting. `maxTotalChargeUsd=0.50` caps spend per run.\n\nSaved inputs with `hashtags`, `profiles`, `searchQueries` and `resultsPerPage` also work.",
+        "height": 360,
+        "width": 420
+      },
+      "id": "ed85e823-b527-5beb-bd2e-e65d01367fe3",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 */6 * * *"
+            }
+          ]
+        }
+      },
+      "id": "a8673ec8-fbc9-59db-b9f3-6937aed5eeb3",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "355d8c4d-1b3b-5d52-a4db-ed36cb5f86d5",
+      "name": "Run Manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deepmine~tiktok-scraper/runs?timeout=300&maxTotalChargeUsd=0.50",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"hashtags\": [\n    \"REPLACE_hashtag_one\",\n    \"REPLACE_hashtag_two\"\n  ],\n  \"resultsPerInput\": 100,\n  \"postedAfter\": \"7 days\"\n}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "f5739bfc-a356-568f-9ff8-a75947baecb8",
+      "name": "Start Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        100
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Apify API token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 15,
+        "unit": "seconds"
+      },
+      "id": "7cc63a9d-5d46-590a-b634-c4a65ba1704c",
+      "name": "Wait 15 Seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        460,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "=https://api.apify.com/v2/actor-runs/{{ $json.data.id }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a65746b6-12b6-5594-90f3-b3908c90d1dc",
+      "name": "Get Run Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        100
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Apify API token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "44b8f788-3558-5edb-8ab6-31114861fff4",
+              "leftValue": "={{ ['READY', 'RUNNING', 'TIMING-OUT', 'ABORTING'].includes($json.data.status) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "05bf2841-58c1-5bec-84e9-969ee460579d",
+      "name": "Run Still Active?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        900,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const run = $input.first().json.data;\nif (run?.status !== 'SUCCEEDED' || !run.defaultDatasetId) {\n  throw new Error('Apify run ended with ' + (run?.status ?? 'unknown status') + '.');\n}\nreturn [{ json: { datasetId: run.defaultDatasetId, runId: run.id } }];"
+      },
+      "id": "7330cca6-e969-5828-8d58-0d25f470e350",
+      "name": "Check Run Succeeded",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.datasetId }}/items?clean=true&limit=1000",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "02de8e1d-56f8-5e3c-be68-762735ff7ad1",
+      "name": "Read Dataset",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        200
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Apify API token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.first().json.body;\nif (!Array.isArray(rows)) throw new Error('Expected an Apify dataset array.');\nconst num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);\nconst text = (v) => (typeof v === 'string' ? v.trim() : '');\nconst now = Date.now();\nconst out = [];\nfor (const v of rows) {\n  const url = text(v.url);\n  if (!url) continue;\n  const posted = Date.parse(text(v.postedAt));\n  const hours = Number.isFinite(posted) ? Math.max(1, (now - posted) / 36e5) : null;\n  const plays = num(v.plays);\n  const shares = num(v.shares);\n  out.push({ video_url: url, creator: text(v.creator), followers: num(v.followers), plays, likes: num(v.likes),\n    comments: num(v.comments), shares, saves: num(v.saves), posted_at: text(v.postedAt),\n    plays_per_hour: hours ? Math.round(plays / hours) : '', share_rate: plays ? +(shares / plays * 100).toFixed(3) : '',\n    sound: text(v.music?.title ?? v.music), hashtags: Array.isArray(v.hashtags) ? v.hashtags.map((h) => (typeof h === 'string' ? h : h?.name)).filter(Boolean).join(' ') : '',\n    caption: text(v.captionSnippet || v.caption).slice(0, 200), checked_at: new Date().toISOString() });\n}\nout.sort((a, b) => (b.plays_per_hour || 0) - (a.plays_per_hour || 0));\nreturn out.map((json) => ({ json }));"
+      },
+      "id": "dc88392a-9c4f-5436-80d6-5f239480094d",
+      "name": "Rank by Velocity",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "TikTok Trends",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "video_url"
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "657b4f2c-3f56-5a3b-a2ff-25015cd30a82",
+      "name": "Upsert Videos in Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1780,
+        200
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const top = $input.all().map((i) => i.json).filter((v) => typeof v.plays_per_hour === 'number').slice(0, 10);\nif (!top.length) return [];\nconst lines = top.map((v, i) => `${i + 1}. @${v.creator || 'unknown'}: ${v.plays_per_hour.toLocaleString('en-US')} plays/hour, ${v.plays.toLocaleString('en-US')} plays ${v.video_url}`);\nreturn [{ json: { text: `Fastest-rising TikTok videos (last 7 days):\\n${lines.join('\\n')}` } }];"
+      },
+      "id": "e35d2a5a-9edb-5c7f-9075-46d717566b82",
+      "name": "Build Top 10 Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "20ba2798-e873-5303-9935-eecadecfee2f",
+      "name": "Post Top 10 to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2220,
+        0
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Start Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Manually": {
+      "main": [
+        [
+          {
+            "node": "Start Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Actor": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 15 Seconds": {
+      "main": [
+        [
+          {
+            "node": "Get Run Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Run Status": {
+      "main": [
+        [
+          {
+            "node": "Run Still Active?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Still Active?": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Run Succeeded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Run Succeeded": {
+      "main": [
+        [
+          {
+            "node": "Read Dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Dataset": {
+      "main": [
+        [
+          {
+            "node": "Rank by Velocity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rank by Velocity": {
+      "main": [
+        [
+          {
+            "node": "Upsert Videos in Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build Top 10 Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Top 10 Digest": {
+      "main": [
+        [
+          {
+            "node": "Post Top 10 to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "executionTimeout": 900
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

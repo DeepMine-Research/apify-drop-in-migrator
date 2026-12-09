@@ -1,0 +1,435 @@
+{
+  "name": "YouTube Transcript to AI Summary Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## YouTube Transcript to AI Summary Pipeline\n\n1. Add an HTTP Bearer credential with your Apify API token and select it on the 3 Apify HTTP nodes.\n2. Set your topic in `searchQueries`, or put video, playlist or channel links in `urls`.\n3. In **Summarize with LLM**, set any OpenAI-compatible endpoint, model ID and API key header.\n4. Set your Google Sheet ID.\n\nRuns Mondays at 06:00 UTC. Transcripts are split into 1,500-word chunks, ready for summaries or a vector store. `maxTotalChargeUsd=0.25` caps Apify spend per run.",
+        "height": 360,
+        "width": 420
+      },
+      "id": "688a8f27-90b6-5f7f-819f-1e777237cc5c",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "9785941d-d230-5063-bbbb-ac142f350cbc",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "3c967d86-bbc2-588d-9fd5-bfc317559eb3",
+      "name": "Run Manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deepmine~youtube-transcript-scraper/runs?timeout=600&maxTotalChargeUsd=0.25",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"searchQueries\": [\n    \"REPLACE_with_topic e.g. n8n tutorial\"\n  ],\n  \"maxVideos\": 10,\n  \"publishedAfter\": \"30 days\",\n  \"languages\": [\n    \"en\"\n  ]\n}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "ea4f9b9e-ecff-5eee-b206-78f116c0ff5c",
+      "name": "Start Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        100
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Apify API token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 15,
+        "unit": "seconds"
+      },
+      "id": "a99438b2-06c7-5713-aa24-fb3b7c1d44b2",
+      "name": "Wait 15 Seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        460,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "=https://api.apify.com/v2/actor-runs/{{ $json.data.id }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "b4a74953-266c-56b1-a69a-84f6de4de938",
+      "name": "Get Run Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        100
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Apify API token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "311ee66c-5496-54b1-b4b0-7c914e3841ad",
+              "leftValue": "={{ ['READY', 'RUNNING', 'TIMING-OUT', 'ABORTING'].includes($json.data.status) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "83b322e3-7a2a-5b5a-bd30-4c1a53832780",
+      "name": "Run Still Active?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        900,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const run = $input.first().json.data;\nif (run?.status !== 'SUCCEEDED' || !run.defaultDatasetId) {\n  throw new Error('Apify run ended with ' + (run?.status ?? 'unknown status') + '.');\n}\nreturn [{ json: { datasetId: run.defaultDatasetId, runId: run.id } }];"
+      },
+      "id": "b417cc5c-a2c4-5f0e-adc6-f78417f844f0",
+      "name": "Check Run Succeeded",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.datasetId }}/items?clean=true&limit=1000",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "8fb328a5-81b9-5691-b8ad-9d5bf90dca6c",
+      "name": "Read Dataset",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        200
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Apify API token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.first().json.body;\nif (!Array.isArray(rows)) throw new Error('Expected an Apify dataset array.');\nconst num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);\nconst text = (v) => (typeof v === 'string' ? v.trim() : '');\nconst WORDS_PER_CHUNK = 1500;\nconst out = [];\nfor (const v of rows) {\n  const body = text(v.transcriptText);\n  const url = text(v.videoUrl);\n  if (!body || !url) continue;\n  const words = body.split(/\\s+/);\n  const total = Math.ceil(words.length / WORDS_PER_CHUNK);\n  for (let i = 0; i < total; i++) {\n    out.push({ json: { chunk_id: `${url}#${i + 1}`, video_url: url, title: text(v.title), channel: text(v.channelName),\n      published_at: text(v.publishedAt), views: num(v.viewCount), language: text(v.languageCode || v.language),\n      chunk_index: i + 1, chunk_count: total, chunk_text: words.slice(i * WORDS_PER_CHUNK, (i + 1) * WORDS_PER_CHUNK).join(' ') } });\n  }\n}\nreturn out;"
+      },
+      "id": "d70760e4-2a8a-5593-b07c-933f2f22a650",
+      "name": "Chunk Transcripts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "method": "POST",
+        "url": "REPLACE_WITH_OPENAI_COMPATIBLE_BASE_URL/v1/chat/completions",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'REPLACE_WITH_MODEL_ID', temperature: 0.2, messages: [ { role: 'system', content: 'You summarize video transcripts for a research database. Return 5 bullet points and 3 quotable lines. Use only the transcript.' }, { role: 'user', content: 'Title: ' + $json.title + '\\nChannel: ' + $json.channel + '\\nPart ' + $json.chunk_index + ' of ' + $json.chunk_count + '\\n\\n' + $json.chunk_text } ] }) }}",
+        "options": {
+          "timeout": 120000,
+          "batching": {
+            "batch": {
+              "batchSize": 5,
+              "batchInterval": 2000
+            }
+          }
+        }
+      },
+      "id": "fbfc56c1-f5dc-5d54-b708-f0ec606ae02a",
+      "name": "Summarize with LLM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1780,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "LLM API key header"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const chunks = $('Chunk Transcripts').all();\nreturn $input.all().map((item, i) => {\n  const c = chunks[i]?.json ?? {};\n  const summary = item.json?.choices?.[0]?.message?.content ?? '';\n  return { json: { chunk_id: c.chunk_id, video_url: c.video_url, title: c.title, channel: c.channel, published_at: c.published_at,\n    views: c.views, chunk_index: c.chunk_index, chunk_count: c.chunk_count, summary, chunk_text: c.chunk_text, processed_at: new Date().toISOString() } };\n});"
+      },
+      "id": "88ac1c47-087a-537b-afa5-dedae740b1c5",
+      "name": "Merge Summary with Chunk",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YouTube Knowledge Base",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "chunk_id"
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "f7ae550a-cfe6-54a7-addc-8b9c9cd3a475",
+      "name": "Upsert Summaries in Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2220,
+        200
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Start Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Manually": {
+      "main": [
+        [
+          {
+            "node": "Start Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Actor": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 15 Seconds": {
+      "main": [
+        [
+          {
+            "node": "Get Run Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Run Status": {
+      "main": [
+        [
+          {
+            "node": "Run Still Active?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Still Active?": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Run Succeeded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Run Succeeded": {
+      "main": [
+        [
+          {
+            "node": "Read Dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Dataset": {
+      "main": [
+        [
+          {
+            "node": "Chunk Transcripts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chunk Transcripts": {
+      "main": [
+        [
+          {
+            "node": "Summarize with LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize with LLM": {
+      "main": [
+        [
+          {
+            "node": "Merge Summary with Chunk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Summary with Chunk": {
+      "main": [
+        [
+          {
+            "node": "Upsert Summaries in Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "executionTimeout": 900
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

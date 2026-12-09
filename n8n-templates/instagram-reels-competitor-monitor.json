@@ -1,0 +1,421 @@
+{
+  "name": "Instagram Reels Competitor Monitor (Sheets + Slack)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Instagram Reels Competitor Monitor\n\n1. Add an HTTP Bearer credential with your Apify API token and select it on the 3 Apify HTTP nodes.\n2. Replace the 3 usernames in **Start Actor**.\n3. Set your Google Sheet ID and Slack channel.\n\nRuns daily at 08:00 UTC. `maxTotalChargeUsd=0.50` caps spend per run. Breakout = a Reel with 2x or more of that creator's median plays.\n\nAlready using another Reels Actor? Saved inputs with `username` and `resultsLimit` also work.",
+        "height": 360,
+        "width": 420
+      },
+      "id": "95de16f2-ed19-59ba-ad24-878969f6e321",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "f581695d-5f27-5a2f-b021-15a62a3fafe7",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "8228446c-c687-5f30-b71d-12602bc2143d",
+      "name": "Run Manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deepmine~instagram-reels-scraper/runs?timeout=300&maxTotalChargeUsd=0.50",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"profiles\": [\n    \"REPLACE_competitor_one\",\n    \"REPLACE_competitor_two\",\n    \"REPLACE_competitor_three\"\n  ],\n  \"maxReelsPerProfile\": 30,\n  \"onlyPostsNewerThan\": \"7 days\",\n  \"skipPinnedPosts\": true,\n  \"includeComments\": false\n}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "9f5e839c-0acc-56c8-8b6b-480ab5e072d3",
+      "name": "Start Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        100
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Apify API token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 15,
+        "unit": "seconds"
+      },
+      "id": "ba7d73c8-8f39-501d-bde6-01c61a6b134f",
+      "name": "Wait 15 Seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        460,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "=https://api.apify.com/v2/actor-runs/{{ $json.data.id }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "f27120fa-0253-5b77-9bce-72564274c9b0",
+      "name": "Get Run Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        100
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Apify API token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c842e2fe-f715-5012-a8cf-38c3f8e0ea55",
+              "leftValue": "={{ ['READY', 'RUNNING', 'TIMING-OUT', 'ABORTING'].includes($json.data.status) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e580d0d9-1f6a-5b8a-b2a8-e489633fdf58",
+      "name": "Run Still Active?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        900,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const run = $input.first().json.data;\nif (run?.status !== 'SUCCEEDED' || !run.defaultDatasetId) {\n  throw new Error('Apify run ended with ' + (run?.status ?? 'unknown status') + '.');\n}\nreturn [{ json: { datasetId: run.defaultDatasetId, runId: run.id } }];"
+      },
+      "id": "5aa680ad-ccb6-56b6-9aea-708fe3993b13",
+      "name": "Check Run Succeeded",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.datasetId }}/items?clean=true&limit=1000",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "acb36848-1677-5262-b995-e6fddb842e00",
+      "name": "Read Dataset",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        200
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Apify API token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.first().json.body;\nif (!Array.isArray(rows)) throw new Error('Expected an Apify dataset array.');\nconst num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);\nconst text = (v) => (typeof v === 'string' ? v.trim() : '');\nconst out = [];\nconst byCreator = {};\nfor (const r of rows) {\n  const creator = text(r.authorUsername);\n  const url = text(r.reelUrl);\n  if (!creator || !url) continue;\n  const plays = num(r.plays) || num(r.views);\n  const followers = num(r.authorFollowers);\n  const engagement = num(r.likes) + num(r.comments);\n  (byCreator[creator] ||= []).push(plays);\n  out.push({ reel_url: url, creator, posted_at: text(r.postedAt), plays, likes: num(r.likes), comments: num(r.comments),\n    followers, engagement_rate: followers ? +(engagement / followers * 100).toFixed(2) : '',\n    audio: text(r.audioTitle), caption: text(r.captionSnippet || r.caption).slice(0, 200), checked_at: new Date().toISOString() });\n}\nconst median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };\nfor (const row of out) {\n  const m = median(byCreator[row.creator]);\n  row.vs_creator_median = m ? +(row.plays / m).toFixed(2) : '';\n  row.breakout = m > 0 && row.plays >= 2 * m;\n}\nreturn out.map((json) => ({ json }));"
+      },
+      "id": "33b3e1e6-a2f6-524d-ad70-7741b9acd24e",
+      "name": "Score Reels",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Competitor Reels",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "reel_url"
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "ff19956b-cdb3-53e8-ad05-764490b996b0",
+      "name": "Upsert Reels in Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1780,
+        200
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const hits = $input.all().map((i) => i.json).filter((r) => r.breakout).sort((a, b) => b.plays - a.plays).slice(0, 10);\nif (!hits.length) return [];\nconst lines = hits.map((r) => `- @${r.creator}: ${r.plays.toLocaleString('en-US')} plays (${r.vs_creator_median}x their median) ${r.reel_url}`);\nreturn [{ json: { text: `Breakout competitor Reels in the last 7 days:\\n${lines.join('\\n')}` } }];"
+      },
+      "id": "30190382-49f2-5f3e-9147-cc6d4caa39f1",
+      "name": "Build Breakout Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "74e4af1f-7068-5235-9021-9117e4af3e59",
+      "name": "Post Breakouts to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2220,
+        0
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Start Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Manually": {
+      "main": [
+        [
+          {
+            "node": "Start Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Actor": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 15 Seconds": {
+      "main": [
+        [
+          {
+            "node": "Get Run Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Run Status": {
+      "main": [
+        [
+          {
+            "node": "Run Still Active?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Still Active?": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Run Succeeded",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Run Succeeded": {
+      "main": [
+        [
+          {
+            "node": "Read Dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Dataset": {
+      "main": [
+        [
+          {
+            "node": "Score Reels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Reels": {
+      "main": [
+        [
+          {
+            "node": "Upsert Reels in Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build Breakout Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Breakout Digest": {
+      "main": [
+        [
+          {
+            "node": "Post Breakouts to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "executionTimeout": 900
+  },
+  "active": false,
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
