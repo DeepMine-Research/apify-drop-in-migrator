@@ -92,6 +92,7 @@ class TestMigratePython(unittest.TestCase):
         self.assertEqual(tt["input"]["resultsPerInput"], 50)
         self.assertEqual(tt["input"]["postedAfter"], "7 days")
         self.assertEqual(tt["input"]["minLikes"], 500)
+        self.assertEqual(tt["input"]["outputFormat"], "clockworks")
 
         # Facebook Posts
         fb = migrate.migrate_job(
@@ -137,6 +138,52 @@ class TestMigratePython(unittest.TestCase):
         self.assertEqual(jobs["actorId"], "deepmine/linkedin-jobs-search")
         self.assertEqual(jobs["input"]["keywords"], "Backend Engineer")
         self.assertEqual(jobs["input"]["maxResults"], 50)
+
+    def test_tiktok_scraper_output_format_default(self):
+        def migrate_tiktok(run_input):
+            return migrate.migrate_job("clockworks/tiktok-scraper", run_input)["input"]
+
+        # Published BookTok example.
+        self.assertEqual(
+            migrate_tiktok({"hashtags": ["booktok"], "resultsPerPage": 50, "oldestPostDateUnified": "7 days"}),
+            {"hashtags": ["booktok"], "resultsPerInput": 50, "postedAfter": "7 days", "outputFormat": "clockworks"},
+        )
+
+        # Date-less Clockworks input.
+        self.assertEqual(
+            migrate_tiktok({"hashtags": ["booktok"], "resultsPerPage": 30, "leastDiggs": 500}),
+            {"hashtags": ["booktok"], "resultsPerInput": 30, "minLikes": 500, "outputFormat": "clockworks"},
+        )
+
+        # Explicit choices, including invalid ones, pass through untouched.
+        for output_format in ("native", "auto", "clockworks", "invalid", None):
+            with self.subTest(output_format=output_format):
+                self.assertEqual(
+                    migrate_tiktok({"hashtags": ["booktok"], "resultsPerPage": 50, "outputFormat": output_format}),
+                    {"hashtags": ["booktok"], "resultsPerInput": 50, "outputFormat": output_format},
+                )
+
+        # Pure native payloads stay native.
+        native = {"hashtags": ["booktok"], "resultsPerInput": 50, "postedAfter": "7 days", "minLikes": 1000}
+        self.assertEqual(migrate_tiktok(native), native)
+        self.assertEqual(migrate_tiktok({}), {})
+
+        # Mixed Clockworks and native limits keep current rename precedence.
+        self.assertEqual(
+            migrate_tiktok({"hashtags": ["booktok"], "resultsPerPage": 20, "resultsPerInput": 5, "maxItems": 100}),
+            {"hashtags": ["booktok"], "resultsPerInput": 20, "maxItems": 100, "outputFormat": "clockworks"},
+        )
+
+        # The caller's input dict is not mutated.
+        original = {"hashtags": ["booktok"], "resultsPerPage": 50}
+        migrate.migrate_job("clockworks/tiktok-scraper", original)
+        self.assertEqual(original, {"hashtags": ["booktok"], "resultsPerPage": 50})
+
+        # TikTok Profile Scraper mapping is unaffected.
+        self.assertEqual(
+            migrate.migrate_job("clockworks/tiktok-profile-scraper", {"profiles": ["zachking"], "resultsPerPage": 40})["input"],
+            {"profiles": ["zachking"], "maxVideosPerProfile": 40},
+        )
 
     def test_unknown_actor_passthrough(self):
         unknown = migrate.migrate_job("other/custom-actor", {"k": "v"})

@@ -59,6 +59,19 @@ function mergeUniqueStrings(existing, incoming) {
   return out;
 }
 
+const TIKTOK_SCRAPER_RENAMES = {
+  postURLs: 'startUrls',
+  resultsPerPage: 'resultsPerInput',
+  profileScrapeSections: 'profileSections',
+  oldestPostDateUnified: 'postedAfter',
+  newestPostDate: 'postedBefore',
+  leastDiggs: 'minLikes',
+  mostDiggs: 'maxLikes',
+  videoSearchSorting: 'sortOrder',
+  videoSearchDateFilter: 'datePosted',
+  shouldDownloadSubtitles: 'includeSubtitles',
+};
+
 export const MIGRATION_MAP = Object.freeze({
   // --- Instagram ---
   'apify/instagram-scraper': {
@@ -191,17 +204,11 @@ export const MIGRATION_MAP = Object.freeze({
     platform: 'TikTok',
     target: 'deepmine/tiktok-scraper',
     pricing: { currentFreePer1k: 3.7, currentBusinessPer1k: 1.7, targetFreePer1k: 0.28, targetBusinessPer1k: 0.19 },
-    renames: {
-      postURLs: 'startUrls',
-      resultsPerPage: 'resultsPerInput',
-      profileScrapeSections: 'profileSections',
-      oldestPostDateUnified: 'postedAfter',
-      newestPostDate: 'postedBefore',
-      leastDiggs: 'minLikes',
-      mostDiggs: 'maxLikes',
-      videoSearchSorting: 'sortOrder',
-      videoSearchDateFilter: 'datePosted',
-      shouldDownloadSubtitles: 'includeSubtitles',
+    renames: TIKTOK_SCRAPER_RENAMES,
+    transform(src, out) {
+      if (!('outputFormat' in src) && Object.keys(TIKTOK_SCRAPER_RENAMES).some((key) => key in src)) {
+        out.outputFormat = 'clockworks';
+      }
     },
   },
   'clockworks/tiktok-profile-scraper': {

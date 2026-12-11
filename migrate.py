@@ -127,6 +127,27 @@ def _transform_gmaps_contacts(
         out["scrapeContacts"] = True
 
 
+_TIKTOK_SCRAPER_RENAMES = {
+    "postURLs": "startUrls",
+    "resultsPerPage": "resultsPerInput",
+    "profileScrapeSections": "profileSections",
+    "oldestPostDateUnified": "postedAfter",
+    "newestPostDate": "postedBefore",
+    "leastDiggs": "minLikes",
+    "mostDiggs": "maxLikes",
+    "videoSearchSorting": "sortOrder",
+    "videoSearchDateFilter": "datePosted",
+    "shouldDownloadSubtitles": "includeSubtitles",
+}
+
+
+def _transform_tiktok_scraper(
+    src: dict[str, Any], out: dict[str, Any], _warnings: list[str], _options: dict[str, Any]
+) -> None:
+    if "outputFormat" not in src and any(key in src for key in _TIKTOK_SCRAPER_RENAMES):
+        out["outputFormat"] = "clockworks"
+
+
 def _transform_fb_posts(
     _src: dict[str, Any], out: dict[str, Any], _warnings: list[str], options: dict[str, Any]
 ) -> None:
@@ -290,18 +311,8 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
         "platform": "TikTok",
         "target": "deepmine/tiktok-scraper",
         "pricing": {"currentFreePer1k": 3.7, "currentBusinessPer1k": 1.7, "targetFreePer1k": 0.28, "targetBusinessPer1k": 0.19},
-        "renames": {
-            "postURLs": "startUrls",
-            "resultsPerPage": "resultsPerInput",
-            "profileScrapeSections": "profileSections",
-            "oldestPostDateUnified": "postedAfter",
-            "newestPostDate": "postedBefore",
-            "leastDiggs": "minLikes",
-            "mostDiggs": "maxLikes",
-            "videoSearchSorting": "sortOrder",
-            "videoSearchDateFilter": "datePosted",
-            "shouldDownloadSubtitles": "includeSubtitles",
-        },
+        "renames": _TIKTOK_SCRAPER_RENAMES,
+        "transform": _transform_tiktok_scraper,
     },
     "clockworks/tiktok-profile-scraper": {
         "platform": "TikTok",
