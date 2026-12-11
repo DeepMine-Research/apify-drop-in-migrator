@@ -166,6 +166,7 @@ test('TikTok Scraper and TikTok Profile Scraper translate Clockworks keys', () =
     postedAfter: '30 days',
     minLikes: 1000,
     includeSubtitles: true,
+    outputFormat: 'clockworks',
   });
 
   const profile = migrateJob('clockworks/tiktok-profile-scraper', {
@@ -179,6 +180,57 @@ test('TikTok Scraper and TikTok Profile Scraper translate Clockworks keys', () =
     maxVideosPerProfile: 40,
     postedAfter: '2026-10-01',
   });
+});
+
+test('TikTok Scraper defaults outputFormat to clockworks only for omitted format with Clockworks keys', () => {
+  const migrateTikTok = (input) => migrateJob('clockworks/tiktok-scraper', input).input;
+
+  // Published BookTok example.
+  assert.deepEqual(
+    migrateTikTok({ hashtags: ['booktok'], resultsPerPage: 50, oldestPostDateUnified: '7 days', leastDiggs: 1000 }),
+    { hashtags: ['booktok'], resultsPerInput: 50, postedAfter: '7 days', minLikes: 1000, outputFormat: 'clockworks' },
+  );
+
+  // Date-less Clockworks input.
+  assert.deepEqual(migrateTikTok({ hashtags: ['booktok'], resultsPerPage: 30, leastDiggs: 500 }), {
+    hashtags: ['booktok'],
+    resultsPerInput: 30,
+    minLikes: 500,
+    outputFormat: 'clockworks',
+  });
+
+  // Explicit choices, including invalid ones, pass through untouched.
+  for (const outputFormat of ['native', 'auto', 'clockworks', 'invalid', null]) {
+    assert.deepEqual(migrateTikTok({ hashtags: ['booktok'], resultsPerPage: 50, outputFormat }), {
+      hashtags: ['booktok'],
+      resultsPerInput: 50,
+      outputFormat,
+    });
+  }
+
+  // Pure native payloads stay native.
+  const native = { hashtags: ['booktok'], resultsPerInput: 50, postedAfter: '7 days', minLikes: 1000 };
+  assert.deepEqual(migrateTikTok(native), native);
+  assert.deepEqual(migrateTikTok({}), {});
+
+  // Mixed Clockworks and native limits keep current rename precedence.
+  assert.deepEqual(migrateTikTok({ hashtags: ['booktok'], resultsPerPage: 20, resultsPerInput: 5, maxItems: 100 }), {
+    hashtags: ['booktok'],
+    resultsPerInput: 20,
+    maxItems: 100,
+    outputFormat: 'clockworks',
+  });
+
+  // The caller's input object is not mutated.
+  const original = { hashtags: ['booktok'], resultsPerPage: 50 };
+  migrateJob('clockworks/tiktok-scraper', original);
+  assert.deepEqual(original, { hashtags: ['booktok'], resultsPerPage: 50 });
+
+  // TikTok Profile Scraper mapping is unaffected.
+  assert.deepEqual(
+    migrateJob('clockworks/tiktok-profile-scraper', { profiles: ['zachking'], resultsPerPage: 40 }).input,
+    { profiles: ['zachking'], maxVideosPerProfile: 40 },
+  );
 });
 
 test('Facebook Posts, Pages, Comments, Groups, Reels, and Meta Ad Library translate cleanly', () => {
