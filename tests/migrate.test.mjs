@@ -18,8 +18,8 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
-test('catalog covers all 26 Big 6 legacy Actors with verified Dec 8 2026 date', () => {
-  assert.equal(PRICE_VERIFIED_DATE, '2026-12-08');
+test('catalog covers all 26 Big 6 legacy Actors with verified Dec 11 2026 date', () => {
+  assert.equal(PRICE_VERIFIED_DATE, '2026-12-11');
   assert.equal(Object.keys(MIGRATION_MAP).length, 26);
   assert.equal(Object.keys(DROP_IN).length, 26);
 
@@ -213,7 +213,7 @@ test('Facebook Posts, Pages, Comments, Groups, Reels, and Meta Ad Library transl
     resultsLimit: 100,
     isDetailsPerAd: true,
   });
-  assert.equal(apifyAds.actorId, 'deepmine/meta-ad-library-scraper');
+  assert.equal(apifyAds.actorId, 'deepmine/meta-ad-library');
   assert.deepEqual(apifyAds.input.startUrls, [{ url: 'https://www.facebook.com/ads/library/?q=coffee' }]);
   assert.equal(apifyAds.input.maxAdsPerQuery, 100);
   assert.equal(apifyAds.input.includeAdDetails, true);
@@ -222,7 +222,7 @@ test('Facebook Posts, Pages, Comments, Groups, Reels, and Meta Ad Library transl
     urls: [{ url: 'https://www.facebook.com/ads/library/?q=protein' }],
     count: 200,
   });
-  assert.equal(curiousAds.actorId, 'deepmine/meta-ad-library-scraper');
+  assert.equal(curiousAds.actorId, 'deepmine/meta-ad-library');
   assert.deepEqual(curiousAds.input.startUrls, [{ url: 'https://www.facebook.com/ads/library/?q=protein' }]);
   assert.equal(curiousAds.input.maxAdsPerQuery, 200);
 });
@@ -337,8 +337,8 @@ test('estimateSavings computes accurate Business and Free savings', () => {
 
   const maps = estimateSavings('compass/crawler-google-places', 1_000_000, 'business');
   assert.equal(maps.currentMonthlyUsd, 1500);
-  assert.equal(maps.targetMonthlyUsd, 190);
-  assert.equal(maps.monthlySavingsUsd, 1310);
+  assert.equal(maps.targetMonthlyUsd, 50);
+  assert.equal(maps.monthlySavingsUsd, 1450);
 
   const jobs = estimateSavings('curious_coder/linkedin-jobs-scraper', 100_000, 'business');
   assert.equal(jobs.matched, true);
@@ -374,7 +374,7 @@ test('all 5 n8n workflow JSON templates are valid, capped, token-free, and targe
   const expected = {
     'google-maps-b2b-lead-enricher.json': 'deepmine~google-maps-scraper',
     'instagram-reels-competitor-monitor.json': 'deepmine~instagram-reels-scraper',
-    'meta-ad-library-spy.json': 'deepmine~meta-ad-library-scraper',
+    'meta-ad-library-spy.json': 'deepmine~meta-ad-library',
     'youtube-transcript-ai-pipeline.json': 'deepmine~youtube-transcript-scraper',
     'tiktok-viral-trend-tracker.json': 'deepmine~tiktok-scraper',
   };

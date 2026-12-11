@@ -2,7 +2,7 @@
 
 - **Workflow JSON:** [`tiktok-viral-trend-tracker.json`](./tiktok-viral-trend-tracker.json)
 - **Apify Actor:** [`deepmine/tiktok-scraper`](https://apify.com/deepmine/tiktok-scraper)
-- **Verified Pricing (December 8, 2026):** $0.28 Free / $0.19 Business per 1,000 videos ($0 start fee; filters included)
+- **Verified Pricing (December 11, 2026):** $0.28 Free / $0.19 Business per 1,000 videos ($0 start fee; filters included)
 
 ---
 
@@ -28,7 +28,7 @@ Spot viral TikTok videos while they are still climbing. Every 6 hours, this work
 
 - **Velocity ranking:** Computes `plays_per_hour` and `share_rate` for every video so rising clips from newer posts surface ahead of stale viral hits.
 - **All-in-one TikTok targeting:** Accepts `hashtags`, `searchQueries`, `profiles`, and `startUrls` in a single run, with date and like filters included at $0 extra charge.
-- **Strict spend control:** `maxTotalChargeUsd=0.50` caps every run ($0.28/1k Free, $0.19/1k Business on Apify as of December 8, 2026; $0 start fee).
+- **Strict spend control:** `maxTotalChargeUsd=0.50` caps every run ($0.28/1k Free, $0.19/1k Business on Apify as of December 11, 2026; $0 start fee).
 - **Drop-in compatibility:** Existing payloads using `resultsPerPage`, `oldestPostDateUnified`, and `leastDiggs` also work directly on `deepmine/tiktok-scraper`.
 
 ## Setup Instructions

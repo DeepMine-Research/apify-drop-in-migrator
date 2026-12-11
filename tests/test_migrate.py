@@ -14,7 +14,7 @@ import migrate  # noqa: E402
 
 class TestMigratePython(unittest.TestCase):
     def test_catalog_completeness(self):
-        self.assertEqual(migrate.PRICE_VERIFIED_DATE, "2026-12-08")
+        self.assertEqual(migrate.PRICE_VERIFIED_DATE, "2026-12-11")
         self.assertEqual(len(migrate.MIGRATION_MAP), 26)
         self.assertEqual(len(migrate.DROP_IN), 26)
         for source, spec in migrate.MIGRATION_MAP.items():
@@ -106,7 +106,7 @@ class TestMigratePython(unittest.TestCase):
             "apify/facebook-ads-scraper",
             {"startUrls": ["https://www.facebook.com/ads/library/?q=coffee"], "resultsLimit": 100},
         )
-        self.assertEqual(ads["actorId"], "deepmine/meta-ad-library-scraper")
+        self.assertEqual(ads["actorId"], "deepmine/meta-ad-library")
         self.assertEqual(ads["input"]["startUrls"], [{"url": "https://www.facebook.com/ads/library/?q=coffee"}])
         self.assertEqual(ads["input"]["maxAdsPerQuery"], 100)
 
@@ -182,14 +182,14 @@ class TestMigratePython(unittest.TestCase):
             [sys.executable, str(REPO_ROOT / "migrate.py"), "--estimate", "compass/crawler-google-places", "100000"],
             text=True,
         )
-        self.assertEqual(json.loads(py_cli)["monthlySavingsUsd"], 131.0)
+        self.assertEqual(json.loads(py_cli)["monthlySavingsUsd"], 145.0)
 
     def test_n8n_templates_valid_and_clean(self):
         templates_dir = REPO_ROOT / "n8n-templates"
         expected = {
             "google-maps-b2b-lead-enricher.json": "deepmine~google-maps-scraper",
             "instagram-reels-competitor-monitor.json": "deepmine~instagram-reels-scraper",
-            "meta-ad-library-spy.json": "deepmine~meta-ad-library-scraper",
+            "meta-ad-library-spy.json": "deepmine~meta-ad-library",
             "youtube-transcript-ai-pipeline.json": "deepmine~youtube-transcript-scraper",
             "tiktok-viral-trend-tracker.json": "deepmine~tiktok-scraper",
         }

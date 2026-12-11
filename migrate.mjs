@@ -6,12 +6,12 @@
  * Preternix (deepmine/*) Actors across Instagram, Google Maps, TikTok,
  * Facebook/Meta, YouTube, and LinkedIn.
  *
- * Verified Store list prices: December 8, 2026 (USD per 1,000 results, base tier).
+ * Verified Store list prices: December 11, 2026 (USD per 1,000 results, base tier).
  */
 
 import { pathToFileURL } from 'node:url';
 
-export const PRICE_VERIFIED_DATE = '2026-12-08';
+export const PRICE_VERIFIED_DATE = '2026-12-11';
 
 function toStringArray(value) {
   if (Array.isArray(value)) {
@@ -130,7 +130,7 @@ export const MIGRATION_MAP = Object.freeze({
   'apify/instagram-comment-scraper': {
     platform: 'Instagram',
     target: 'deepmine/instagram-comments-scraper',
-    pricing: { currentFreePer1k: 2.6, currentBusinessPer1k: 1.9, targetFreePer1k: 0.49, targetBusinessPer1k: 0.39 },
+    pricing: { currentFreePer1k: 2.6, currentBusinessPer1k: 1.9, targetFreePer1k: 0.25, targetBusinessPer1k: 0.15 },
     renames: {},
   },
   'steadyfetch/instagram-reel-transcript-scraper': {
@@ -160,7 +160,7 @@ export const MIGRATION_MAP = Object.freeze({
   'compass/crawler-google-places': {
     platform: 'Google Maps',
     target: 'deepmine/google-maps-scraper',
-    pricing: { currentFreePer1k: 4.0, currentBusinessPer1k: 1.5, targetFreePer1k: 0.39, targetBusinessPer1k: 0.19 },
+    pricing: { currentFreePer1k: 4.0, currentBusinessPer1k: 1.5, targetFreePer1k: 0.09, targetBusinessPer1k: 0.05 },
     renames: {},
     transform(src, out, warnings) {
       if ('maxLeadsEnrichmentDepartments' in out || 'scrapeContacts' in src) {
@@ -177,7 +177,7 @@ export const MIGRATION_MAP = Object.freeze({
   'lukaskrivka/google-maps-with-contact-details': {
     platform: 'Google Maps',
     target: 'deepmine/google-maps-scraper',
-    pricing: { currentFreePer1k: 5.0, currentBusinessPer1k: 2.1, targetFreePer1k: 0.39, targetBusinessPer1k: 0.19 },
+    pricing: { currentFreePer1k: 5.0, currentBusinessPer1k: 2.1, targetFreePer1k: 0.09, targetBusinessPer1k: 0.05 },
     renames: {},
     transform(src, out) {
       if (!('scrapeContacts' in out)) {
@@ -222,7 +222,7 @@ export const MIGRATION_MAP = Object.freeze({
   'apify/facebook-posts-scraper': {
     platform: 'Facebook',
     target: 'deepmine/facebook-posts-scraper',
-    pricing: { currentFreePer1k: 5.0, currentBusinessPer1k: 2.0, targetFreePer1k: 1.79, targetBusinessPer1k: 0.79 },
+    pricing: { currentFreePer1k: 5.0, currentBusinessPer1k: 2.0, targetFreePer1k: 0.89, targetBusinessPer1k: 0.49 },
     renames: {},
     transform(src, out, _warnings, options) {
       if (options.apifyCompatible !== false && !('apifyCompatible' in out)) {
@@ -245,7 +245,7 @@ export const MIGRATION_MAP = Object.freeze({
   'apify/facebook-groups-scraper': {
     platform: 'Facebook',
     target: 'deepmine/facebook-groups-scraper',
-    pricing: { currentFreePer1k: 5.0, currentBusinessPer1k: 2.6, targetFreePer1k: 0.99, targetBusinessPer1k: 0.59 },
+    pricing: { currentFreePer1k: 5.0, currentBusinessPer1k: 2.6, targetFreePer1k: 0.49, targetBusinessPer1k: 0.22 },
     renames: {},
   },
   'apify/facebook-reels-scraper': {
@@ -256,8 +256,8 @@ export const MIGRATION_MAP = Object.freeze({
   },
   'apify/facebook-ads-scraper': {
     platform: 'Meta Ad Library',
-    target: 'deepmine/meta-ad-library-scraper',
-    pricing: { currentFreePer1k: 5.8, currentBusinessPer1k: 3.4, targetFreePer1k: 0.55, targetBusinessPer1k: 0.34 },
+    target: 'deepmine/meta-ad-library',
+    pricing: { currentFreePer1k: 5.8, currentBusinessPer1k: 3.4, targetFreePer1k: 0.14, targetBusinessPer1k: 0.1 },
     renames: {
       urls: 'startUrls',
       resultsLimit: 'maxAdsPerQuery',
@@ -271,8 +271,8 @@ export const MIGRATION_MAP = Object.freeze({
   },
   'curious_coder/facebook-ads-library-scraper': {
     platform: 'Meta Ad Library',
-    target: 'deepmine/meta-ad-library-scraper',
-    pricing: { currentFreePer1k: 0.75, currentBusinessPer1k: 0.75, targetFreePer1k: 0.55, targetBusinessPer1k: 0.34 },
+    target: 'deepmine/meta-ad-library',
+    pricing: { currentFreePer1k: 0.75, currentBusinessPer1k: 0.75, targetFreePer1k: 0.14, targetBusinessPer1k: 0.1 },
     renames: {
       urls: 'startUrls',
       count: 'maxAdsPerQuery',
@@ -290,7 +290,7 @@ export const MIGRATION_MAP = Object.freeze({
   'streamers/youtube-scraper': {
     platform: 'YouTube',
     target: 'deepmine/youtube-scraper',
-    pricing: { currentFreePer1k: 4.0, currentBusinessPer1k: 2.4, targetFreePer1k: 1.99, targetBusinessPer1k: 1.19 },
+    pricing: { currentFreePer1k: 4.0, currentBusinessPer1k: 2.4, targetFreePer1k: 0.29, targetBusinessPer1k: 0.19 },
     renames: {},
     transform(src, out) {
       if ('downloadSubtitles' in out) {

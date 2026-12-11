@@ -2,7 +2,7 @@
 
 - **Workflow JSON:** [`google-maps-b2b-lead-enricher.json`](./google-maps-b2b-lead-enricher.json)
 - **Apify Actor:** [`deepmine/google-maps-scraper`](https://apify.com/deepmine/google-maps-scraper)
-- **Verified Pricing (December 8, 2026):** $0.39 Free / $0.19 Business per 1,000 places all-in ($0 start fee; website emails, socials, and filters included)
+- **Verified Pricing (December 11, 2026):** $0.09 Free / $0.05 Business per 1,000 places all-in ($0 start fee; website emails, socials, and filters included)
 
 ---
 
@@ -29,7 +29,7 @@ This workflow starts an Apify run on `deepmine/google-maps-scraper`, polls safel
 ### Why this workflow stays predictable
 
 - **Built-in spend cap:** `maxTotalChargeUsd=1.00` stops each run automatically at your budget ceiling.
-- **All-in per-place pricing:** Website contact extraction (`scrapeContacts: true`) and filters (`website: "withWebsite"`, `skipClosedPlaces: true`) are included in the base rate ($0.39/1k Free, $0.19/1k Business on Apify as of December 8, 2026; $0 start fee).
+- **All-in per-place pricing:** Website contact extraction (`scrapeContacts: true`) and filters (`website: "withWebsite"`, `skipClosedPlaces: true`) are included in the base rate ($0.09/1k Free, $0.05/1k Business on Apify as of December 11, 2026; $0 start fee).
 - **Zero custom nodes:** Uses native n8n HTTP Request, Wait, IF, Code, and Google Sheets nodes so it imports cleanly into any current n8n instance.
 - **Drop-in input format:** Existing Google Maps inputs (`searchStringsArray`, `locationQuery`, `maxCrawledPlacesPerSearch`) work without rewriting your JSON.
 

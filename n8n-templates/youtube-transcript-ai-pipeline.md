@@ -2,7 +2,7 @@
 
 - **Workflow JSON:** [`youtube-transcript-ai-pipeline.json`](./youtube-transcript-ai-pipeline.json)
 - **Apify Actor:** [`deepmine/youtube-transcript-scraper`](https://apify.com/deepmine/youtube-transcript-scraper)
-- **Verified Pricing (December 8, 2026):** $0.49 Free / $0.29 Business per 1,000 transcripts ($0 start fee)
+- **Verified Pricing (December 11, 2026):** $0.49 Free / $0.29 Business per 1,000 transcripts ($0 start fee)
 
 ---
 
@@ -30,7 +30,7 @@ Built for AI engineers, researchers, and content teams who want a low-cost, repe
 
 - **Automatic 1,500-word chunking:** Long interviews and multi-hour videos split cleanly into deterministic `video_url#chunk_index` records ready for LLM summarization or vector embeddings.
 - **Model-agnostic LLM step:** Uses a standard HTTP Request node compatible with OpenAI, OpenRouter, Together, Groq, Ollama, or any `/v1/chat/completions` endpoint with built-in request batching.
-- **Predictable low spend:** `maxTotalChargeUsd=0.25` caps each Apify run ($0.49/1k Free, $0.29/1k Business on Apify as of December 8, 2026; $0 start fee).
+- **Predictable low spend:** `maxTotalChargeUsd=0.25` caps each Apify run ($0.49/1k Free, $0.29/1k Business on Apify as of December 11, 2026; $0 start fee).
 - **Flexible targeting:** Pull videos by topic (`searchQueries`) or pass direct video, playlist, or channel URLs in `urls`.
 
 ## Setup Instructions

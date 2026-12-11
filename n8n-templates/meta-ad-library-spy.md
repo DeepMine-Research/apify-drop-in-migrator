@@ -1,8 +1,8 @@
 # n8n Creator Portal Pack: Meta Ad Library Spy
 
 - **Workflow JSON:** [`meta-ad-library-spy.json`](./meta-ad-library-spy.json)
-- **Apify Actor:** [`deepmine/meta-ad-library-scraper`](https://apify.com/deepmine/meta-ad-library-scraper)
-- **Verified Pricing (December 8, 2026):** $0.55 Free / $0.34 Business per 1,000 ads ($0 start fee)
+- **Apify Actor:** [`deepmine/meta-ad-library`](https://apify.com/deepmine/meta-ad-library)
+- **Verified Pricing (December 11, 2026):** $0.14 Free / $0.10 Business per 1,000 ads ($0 start fee)
 
 ---
 
@@ -28,7 +28,7 @@ Automate daily competitive ad research across the Meta Ad Library. This workflow
 
 - **Winner & freshness tagging:** Automatically marks ads as `likely_winner` (`days_active >= 30` or `variants >= 5`) and `new_this_week` (`days_active <= 7`).
 - **Complete creative metadata:** Captures page name, headline, copy snippet, CTA text, ad format, platforms, landing page URL, start date, active days, and direct Ad Library link.
-- **Built-in cost control:** `maxTotalChargeUsd=0.50` caps each daily run ($0.55/1k Free, $0.34/1k Business on Apify as of December 8, 2026; $0 start fee).
+- **Built-in cost control:** `maxTotalChargeUsd=0.50` caps each daily run ($0.14/1k Free, $0.10/1k Business on Apify as of December 11, 2026; $0 start fee).
 - **Drop-in Ad Library URLs:** You can search by `searchQueries`, track brand pages via `advertisers`, or paste Meta Ad Library search URLs directly into `startUrls`.
 
 ## Setup Instructions
@@ -39,4 +39,4 @@ Automate daily competitive ad research across the Meta Ad Library. This workflow
 4. **Connect Slack:** Open **Post Ads Digest to Slack**, attach your Slack credential, and replace `REPLACE_WITH_CHANNEL_ID` with your Slack channel ID.
 5. **Test and activate:** Trigger **Run Manually** to inspect your first swipe file rows, then enable the daily 09:00 UTC schedule.
 
-*Note: This template uses the public `deepmine/meta-ad-library-scraper` Actor published by Preternix on the Apify Store.*
+*Note: This template uses the public `deepmine/meta-ad-library` Actor published by Preternix on the Apify Store.*

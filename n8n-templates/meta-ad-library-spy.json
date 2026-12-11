@@ -52,7 +52,7 @@
         "authentication": "genericCredentialType",
         "genericAuthType": "httpBearerAuth",
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/deepmine~meta-ad-library-scraper/runs?timeout=600&maxTotalChargeUsd=0.50",
+        "url": "https://api.apify.com/v2/acts/deepmine~meta-ad-library/runs?timeout=600&maxTotalChargeUsd=0.50",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "{\n  \"searchQueries\": [\n    \"REPLACE_with_your_category e.g. protein powder\"\n  ],\n  \"country\": \"US\",\n  \"activeStatus\": \"active\",\n  \"maxAdsPerQuery\": 200\n}",

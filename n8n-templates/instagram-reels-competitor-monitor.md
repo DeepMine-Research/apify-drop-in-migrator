@@ -2,7 +2,7 @@
 
 - **Workflow JSON:** [`instagram-reels-competitor-monitor.json`](./instagram-reels-competitor-monitor.json)
 - **Apify Actor:** [`deepmine/instagram-reels-scraper`](https://apify.com/deepmine/instagram-reels-scraper)
-- **Verified Pricing (December 8, 2026):** $0.69 Free / $0.39 Business per 1,000 reels ($0 start fee)
+- **Verified Pricing (December 11, 2026):** $0.69 Free / $0.39 Business per 1,000 reels ($0 start fee)
 
 ---
 
@@ -30,7 +30,7 @@ Instead of scrolling competitor feeds manually or chasing raw view counts that s
 
 - **Breakout detection:** Computes each creator's median plays and flags any Reel at `>= 2x` median (`vs_creator_median` and `breakout` columns).
 - **Zero login required:** Reads public Reels via `deepmine/instagram-reels-scraper` with no Instagram cookies or account risk.
-- **Strict budget guard:** `maxTotalChargeUsd=0.50` caps spend per daily run ($0.69/1k Free, $0.39/1k Business on Apify as of December 8, 2026; $0 start fee).
+- **Strict budget guard:** `maxTotalChargeUsd=0.50` caps spend per daily run ($0.69/1k Free, $0.39/1k Business on Apify as of December 11, 2026; $0 start fee).
 - **Drop-in compatibility:** Already using `username` and `resultsLimit` payloads from another Reels Actor? Those keys are also accepted as-is.
 
 ## Setup Instructions

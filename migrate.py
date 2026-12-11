@@ -5,7 +5,7 @@ Translate legacy Apify Actor IDs and input JSON payloads into drop-in
 Preternix (deepmine/*) Actors across Instagram, Google Maps, TikTok,
 Facebook/Meta, YouTube, and LinkedIn.
 
-Verified Store list prices: December 8, 2026 (USD per 1,000 results, base tier).
+Verified Store list prices: December 11, 2026 (USD per 1,000 results, base tier).
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import sys
 from decimal import Decimal
 from typing import Any, Callable
 
-PRICE_VERIFIED_DATE = "2026-12-08"
+PRICE_VERIFIED_DATE = "2026-12-11"
 
 
 def _to_string_array(value: Any) -> list[str]:
@@ -260,7 +260,7 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "apify/instagram-comment-scraper": {
         "platform": "Instagram",
         "target": "deepmine/instagram-comments-scraper",
-        "pricing": {"currentFreePer1k": 2.6, "currentBusinessPer1k": 1.9, "targetFreePer1k": 0.49, "targetBusinessPer1k": 0.39},
+        "pricing": {"currentFreePer1k": 2.6, "currentBusinessPer1k": 1.9, "targetFreePer1k": 0.25, "targetBusinessPer1k": 0.15},
         "renames": {},
     },
     "steadyfetch/instagram-reel-transcript-scraper": {
@@ -274,14 +274,14 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "compass/crawler-google-places": {
         "platform": "Google Maps",
         "target": "deepmine/google-maps-scraper",
-        "pricing": {"currentFreePer1k": 4.0, "currentBusinessPer1k": 1.5, "targetFreePer1k": 0.39, "targetBusinessPer1k": 0.19},
+        "pricing": {"currentFreePer1k": 4.0, "currentBusinessPer1k": 1.5, "targetFreePer1k": 0.09, "targetBusinessPer1k": 0.05},
         "renames": {},
         "transform": _transform_gmaps_compass,
     },
     "lukaskrivka/google-maps-with-contact-details": {
         "platform": "Google Maps",
         "target": "deepmine/google-maps-scraper",
-        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 2.1, "targetFreePer1k": 0.39, "targetBusinessPer1k": 0.19},
+        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 2.1, "targetFreePer1k": 0.09, "targetBusinessPer1k": 0.05},
         "renames": {},
         "transform": _transform_gmaps_contacts,
     },
@@ -320,7 +320,7 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "apify/facebook-posts-scraper": {
         "platform": "Facebook",
         "target": "deepmine/facebook-posts-scraper",
-        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 2.0, "targetFreePer1k": 1.79, "targetBusinessPer1k": 0.79},
+        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 2.0, "targetFreePer1k": 0.89, "targetBusinessPer1k": 0.49},
         "renames": {},
         "transform": _transform_fb_posts,
     },
@@ -339,7 +339,7 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "apify/facebook-groups-scraper": {
         "platform": "Facebook",
         "target": "deepmine/facebook-groups-scraper",
-        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 2.6, "targetFreePer1k": 0.99, "targetBusinessPer1k": 0.59},
+        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 2.6, "targetFreePer1k": 0.49, "targetBusinessPer1k": 0.22},
         "renames": {},
     },
     "apify/facebook-reels-scraper": {
@@ -350,8 +350,8 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     },
     "apify/facebook-ads-scraper": {
         "platform": "Meta Ad Library",
-        "target": "deepmine/meta-ad-library-scraper",
-        "pricing": {"currentFreePer1k": 5.8, "currentBusinessPer1k": 3.4, "targetFreePer1k": 0.55, "targetBusinessPer1k": 0.34},
+        "target": "deepmine/meta-ad-library",
+        "pricing": {"currentFreePer1k": 5.8, "currentBusinessPer1k": 3.4, "targetFreePer1k": 0.14, "targetBusinessPer1k": 0.1},
         "renames": {
             "urls": "startUrls",
             "resultsLimit": "maxAdsPerQuery",
@@ -361,8 +361,8 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     },
     "curious_coder/facebook-ads-library-scraper": {
         "platform": "Meta Ad Library",
-        "target": "deepmine/meta-ad-library-scraper",
-        "pricing": {"currentFreePer1k": 0.75, "currentBusinessPer1k": 0.75, "targetFreePer1k": 0.55, "targetBusinessPer1k": 0.34},
+        "target": "deepmine/meta-ad-library",
+        "pricing": {"currentFreePer1k": 0.75, "currentBusinessPer1k": 0.75, "targetFreePer1k": 0.14, "targetBusinessPer1k": 0.1},
         "renames": {
             "urls": "startUrls",
             "count": "maxAdsPerQuery",
@@ -375,7 +375,7 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "streamers/youtube-scraper": {
         "platform": "YouTube",
         "target": "deepmine/youtube-scraper",
-        "pricing": {"currentFreePer1k": 4.0, "currentBusinessPer1k": 2.4, "targetFreePer1k": 1.99, "targetBusinessPer1k": 1.19},
+        "pricing": {"currentFreePer1k": 4.0, "currentBusinessPer1k": 2.4, "targetFreePer1k": 0.29, "targetBusinessPer1k": 0.19},
         "renames": {},
         "transform": _transform_youtube,
     },
