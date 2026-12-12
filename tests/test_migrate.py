@@ -192,6 +192,23 @@ class TestMigratePython(unittest.TestCase):
         self.assertEqual(unknown["input"], {"k": "v"})
         self.assertEqual(len(unknown["warnings"]), 1)
 
+    def test_youtube_subtitles_mode(self):
+        def migrate_youtube(run_input):
+            return migrate.migrate_job("streamers/youtube-scraper", run_input)["input"]
+
+        # deepmine/youtube-scraper accepts subtitlesMode NONE or ALWAYS_SUBTITLES (default NONE).
+        self.assertEqual(
+            migrate_youtube({"searchQueries": ["n8n"], "downloadSubtitles": True, "subtitlesLanguage": "en"}),
+            {"searchQueries": ["n8n"], "subtitlesLanguage": "en", "subtitlesMode": "ALWAYS_SUBTITLES"},
+        )
+        self.assertEqual(migrate_youtube({"searchQueries": ["n8n"], "downloadSubtitles": False}), {"searchQueries": ["n8n"]})
+        self.assertEqual(migrate_youtube({"searchQueries": ["n8n"]}), {"searchQueries": ["n8n"]})
+        self.assertEqual(migrate_youtube({"downloadSubtitles": True, "subtitlesMode": "NONE"}), {"subtitlesMode": "NONE"})
+        self.assertEqual(
+            migrate_youtube({"downloadSubtitles": False, "subtitlesMode": "ALWAYS_SUBTITLES"}),
+            {"subtitlesMode": "ALWAYS_SUBTITLES"},
+        )
+
     def test_estimate_savings(self):
         est = migrate.estimate_savings("apify/instagram-reel-scraper", 100_000, "business")
         self.assertEqual(est["currentMonthlyUsd"], 100.0)
