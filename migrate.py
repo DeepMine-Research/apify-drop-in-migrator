@@ -169,7 +169,7 @@ def _transform_youtube(
         want_subs = bool(src.get("downloadSubtitles"))
         out.pop("downloadSubtitles", None)
         if want_subs and "subtitlesMode" not in out:
-            out["subtitlesMode"] = "all"
+            out["subtitlesMode"] = "ALWAYS_SUBTITLES"
 
 
 def _transform_youtube_transcript(

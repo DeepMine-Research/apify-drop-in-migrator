@@ -287,8 +287,17 @@ test('YouTube Scraper and Transcript Scrapers translate cleanly', () => {
     subtitlesLanguage: 'en',
   });
   assert.equal(yt.actorId, 'deepmine/youtube-scraper');
-  assert.equal(yt.input.subtitlesMode, 'all');
+  assert.equal(yt.input.subtitlesMode, 'ALWAYS_SUBTITLES');
   assert.equal('downloadSubtitles' in yt.input, false);
+
+  // deepmine/youtube-scraper accepts subtitlesMode NONE or ALWAYS_SUBTITLES (default NONE).
+  const migrateYouTube = (input) => migrateJob('streamers/youtube-scraper', input).input;
+  assert.deepEqual(migrateYouTube({ searchQueries: ['n8n'], downloadSubtitles: false }), { searchQueries: ['n8n'] });
+  assert.deepEqual(migrateYouTube({ searchQueries: ['n8n'] }), { searchQueries: ['n8n'] });
+  assert.deepEqual(migrateYouTube({ downloadSubtitles: true, subtitlesMode: 'NONE' }), { subtitlesMode: 'NONE' });
+  assert.deepEqual(migrateYouTube({ downloadSubtitles: false, subtitlesMode: 'ALWAYS_SUBTITLES' }), {
+    subtitlesMode: 'ALWAYS_SUBTITLES',
+  });
 
   const pinto = migrateJob('pintostudio/youtube-transcript-scraper', {
     videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',

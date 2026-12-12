@@ -304,7 +304,7 @@ export const MIGRATION_MAP = Object.freeze({
         const wantSubs = Boolean(src.downloadSubtitles);
         delete out.downloadSubtitles;
         if (wantSubs && !('subtitlesMode' in out)) {
-          out.subtitlesMode = 'all';
+          out.subtitlesMode = 'ALWAYS_SUBTITLES';
         }
       }
     },
