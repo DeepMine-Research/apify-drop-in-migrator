@@ -7,7 +7,9 @@ Switch your Instagram, Google Maps, TikTok, Facebook, Meta Ad Library, YouTube, 
 - **$0 start fee and 512 MB default memory.** Pay flat per delivered result with automatic volume discounts on paid Apify plans.
 - **Safe side-by-side testing.** Cap any trial run with `maxTotalChargeUsd` and compare 50 rows before cutting over production.
 
-> **More n8n workflows:** [DeepMine-Research/apify-n8n-templates](https://github.com/DeepMine-Research/apify-n8n-templates) has 5 more ready-to-import workflows (TikTok Clockworks drop-in monitor, Google Maps lead enrichment, Facebook Posts competitor monitor, YouTube Comments brand sentiment, Reddit brand alerts) plus a migration guide and an MCP quickstart.
+> **Switch guides:** [`switch-guides/`](./switch-guides/README.md) has one guide per market with same-plan price tables (Free, Starter, Scale and Business) and the input names that keep working. Switch from [compass/crawler-google-places](./switch-guides/google-maps.md), [apify/facebook-ads-scraper or curious_coder/facebook-ads-library-scraper](./switch-guides/meta-ads.md), [curious_coder or valig LinkedIn jobs and Indeed scrapers](./switch-guides/jobs-linkedin-indeed.md), [clockworks/tiktok-scraper](./switch-guides/tiktok.md), [apify/instagram-scraper](./switch-guides/instagram.md), [trudax, automation-lab and other Reddit scrapers](./switch-guides/reddit.md), or [streamers/youtube-scraper](./switch-guides/youtube.md). All numbers are in the [live price table](./switch-guides/price-table.md).
+
+> **More n8n workflows:** [DeepMine-Research/apify-n8n-templates](https://github.com/DeepMine-Research/apify-n8n-templates) has 5 more ready-to-import workflows (TikTok Clockworks drop-in monitor, Google Maps lead enrichment, Facebook Posts competitor monitor, YouTube Comments brand sentiment, Reddit brand alerts), 3 Make.com blueprints, a migration guide and an MCP quickstart.
 
 ---
 
@@ -41,7 +43,7 @@ All prices below are public Apify Store list prices per **1,000 results** verifi
 | **LinkedIn** | `harvestapi/linkedin-post-search` | [`deepmine/linkedin-post-search`](https://apify.com/deepmine/linkedin-post-search) | $2.00 / $1.50 (+$2 to $4 author add-ons) | **$0.59 / $0.29** | **80.7%** |
 | **LinkedIn** | `apimaestro/linkedin-posts-search-scraper-no-cookies` | [`deepmine/linkedin-post-search`](https://apify.com/deepmine/linkedin-post-search) | $5.00 flat | **$0.59 / $0.29** | **94.2%** |
 | **LinkedIn** | `harvestapi/linkedin-profile-scraper` | [`deepmine/linkedin-profile-scraper`](https://apify.com/deepmine/linkedin-profile-scraper) | $4.00 / $3.20 | **$1.49 / $0.99** | **69.1%** |
-| **LinkedIn** | `curious_coder/linkedin-jobs-scraper` / `bebity/linkedin-jobs-scraper` | [`deepmine/linkedin-jobs-search`](https://apify.com/deepmine/linkedin-jobs-search) | Check Store | **$0.35 / $0.19** | See Store |
+| **LinkedIn** | `curious_coder/linkedin-jobs-scraper` / `bebity/linkedin-jobs-scraper` | [`deepmine/linkedin-jobs-search`](https://apify.com/deepmine/linkedin-jobs-search) | Check Store | **$0.35 / $0.19** base, $0.40 / $0.24 with job details (on by default) | [Jobs guide](./switch-guides/jobs-linkedin-indeed.md) |
 
 ### Agency Volume Savings (Business Plan Base Rates)
 

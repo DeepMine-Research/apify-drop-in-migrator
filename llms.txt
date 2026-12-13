@@ -47,6 +47,19 @@
 - `harvestapi/linkedin-profile-scraper` ($4.00 Free / $3.20 Business) -> `deepmine/linkedin-profile-scraper` ($1.49 Free / $0.99 Business) | https://apify.com/deepmine/linkedin-profile-scraper
 - `curious_coder/linkedin-jobs-scraper` or `bebity/linkedin-jobs-scraper` -> `deepmine/linkedin-jobs-search` ($0.35 Free / $0.19 Business) | https://apify.com/deepmine/linkedin-jobs-search
 
+## Switch Guides
+
+Same-plan price tables (Free, Starter, Scale, Business), one-line switches, accepted input names and known gaps, one file per market in `switch-guides/`:
+
+- Google Maps (from compass/crawler-google-places): https://github.com/DeepMine-Research/apify-drop-in-migrator/blob/main/switch-guides/google-maps.md
+- Meta Ads (from apify/facebook-ads-scraper, curious_coder/facebook-ads-library-scraper): https://github.com/DeepMine-Research/apify-drop-in-migrator/blob/main/switch-guides/meta-ads.md
+- LinkedIn and Indeed jobs (from curious_coder, valig, misceres): https://github.com/DeepMine-Research/apify-drop-in-migrator/blob/main/switch-guides/jobs-linkedin-indeed.md
+- TikTok (from clockworks/tiktok-scraper): https://github.com/DeepMine-Research/apify-drop-in-migrator/blob/main/switch-guides/tiktok.md
+- Instagram (from apify/instagram-scraper, apify/instagram-profile-scraper): https://github.com/DeepMine-Research/apify-drop-in-migrator/blob/main/switch-guides/instagram.md
+- Reddit (from trudax, automation-lab, harshmaur, fatihtahta, apify Reddit scrapers): https://github.com/DeepMine-Research/apify-drop-in-migrator/blob/main/switch-guides/reddit.md
+- YouTube (from streamers/youtube-scraper, streamers/youtube-comments-scraper): https://github.com/DeepMine-Research/apify-drop-in-migrator/blob/main/switch-guides/youtube.md
+- All 26 same-plan comparisons: https://github.com/DeepMine-Research/apify-drop-in-migrator/blob/main/switch-guides/price-table.md
+
 ## Code Integration Examples
 
 - Node.js translator and CLI: `migrate.mjs` (`migrateJob(actorId, input)` and `estimateSavings(actorId, monthlyRows, plan)`)
@@ -61,7 +74,7 @@
 - `n8n-templates/meta-ad-library-spy.json`: Daily Meta Ad Library monitor flagging 30+ day winning ads into Sheets and Slack.
 - `n8n-templates/youtube-transcript-ai-pipeline.json`: Weekly YouTube transcript fetcher, 1,500-word chunker, and LLM summarizer.
 - `n8n-templates/tiktok-viral-trend-tracker.json`: 6-hour TikTok hashtag velocity tracker into Google Sheets and Slack.
-- More drop-in n8n workflows (TikTok, Google Maps, Facebook Posts, YouTube Comments, Reddit) and an MCP quickstart: https://github.com/DeepMine-Research/apify-n8n-templates
+- More drop-in n8n workflows (TikTok, Google Maps, Facebook Posts, YouTube Comments, Reddit), 3 Make.com blueprints (Google Maps leads, Meta Ads competitor digest, LinkedIn and Indeed jobs feed) and an MCP quickstart: https://github.com/DeepMine-Research/apify-n8n-templates
 
 ## High-Volume Support
 

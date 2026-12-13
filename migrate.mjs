@@ -47,6 +47,19 @@ function toRequestObjects(value) {
     .filter(Boolean);
 }
 
+const GMAPS_AREA_KEYS = ['locationQuery', 'city', 'county', 'state', 'postalCode', 'countryCode'];
+
+// True when allPlacesNoSearchAction is the whole job but no area is named, which the Actor refuses.
+function gmapsSweepNeedsArea(src) {
+  if (!src.allPlacesNoSearchAction) return false;
+  const jobKeys = ['searchStringsArray', 'categoryFilterWords', 'placeIds', 'startUrls'];
+  if (jobKeys.some((key) => toStringArray(src[key]).length > 0)) return false;
+  if (GMAPS_AREA_KEYS.some((key) => typeof src[key] === 'string' && src[key].trim())) return false;
+  const geo = src.customGeolocation;
+  if (geo && typeof geo === 'object' && !Array.isArray(geo)) return false;
+  return toStringArray(src.locations).length === 0;
+}
+
 function mergeUniqueStrings(existing, incoming) {
   const seen = new Set();
   const out = [];
@@ -180,9 +193,10 @@ export const MIGRATION_MAP = Object.freeze({
         out.scrapeContacts = src.scrapeContacts !== false;
         delete out.maxLeadsEnrichmentDepartments;
       }
-      if (src.allPlacesNoSearchAction) {
+      if (gmapsSweepNeedsArea(src)) {
         warnings.push(
-          'allPlacesNoSearchAction is not supported; supply searchStringsArray or categoryFilterWords instead.',
+          'allPlacesNoSearchAction sweeps every place in an area: add locationQuery, city, state, postalCode, ' +
+            'countryCode or customGeolocation, or the run stops without charging.',
         );
       }
     },

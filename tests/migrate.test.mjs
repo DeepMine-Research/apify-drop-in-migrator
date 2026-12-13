@@ -147,6 +147,30 @@ test('Google Maps Compass and Contact Details translate cleanly', () => {
   assert.equal(contacts.input.scrapeContacts, true);
 });
 
+test('Google Maps allPlacesNoSearchAction passes through as an area sweep', () => {
+  const sweep = { allPlacesNoSearchAction: 'all_places_no_search_ocr' };
+  // deepmine/google-maps-scraper runs allPlacesNoSearchAction as an area sweep, so it passes through.
+  const swept = migrateJob('compass/crawler-google-places', { ...sweep, locationQuery: 'Austin, TX' });
+  assert.equal(swept.input.allPlacesNoSearchAction, 'all_places_no_search_ocr');
+  assert.deepEqual(swept.warnings, []);
+  for (const area of [
+    { city: 'Austin', state: 'TX' },
+    { countryCode: 'us' },
+    { customGeolocation: { type: 'Point', coordinates: [-97.74, 30.27] } },
+    { searchStringsArray: ['cafe'] },
+    { startUrls: [{ url: 'https://www.google.com/maps/search/cafe' }] },
+  ]) {
+    assert.deepEqual(migrateJob('compass/crawler-google-places', { ...sweep, ...area }).warnings, [], JSON.stringify(area));
+  }
+
+  // Without an area or anything to search, the Actor stops the run, so the translator says why.
+  const bare = migrateJob('compass/crawler-google-places', { ...sweep, locationQuery: '  ' });
+  assert.equal(bare.warnings.length, 1);
+  assert.match(bare.warnings[0], /every place in an area/);
+  assert.doesNotMatch(bare.warnings[0], /not supported/);
+  assert.deepEqual(migrateJob('compass/crawler-google-places', { allPlacesNoSearchAction: '' }).warnings, []);
+});
+
 test('TikTok Scraper and TikTok Profile Scraper translate Clockworks keys', () => {
   const allInOne = migrateJob('clockworks/tiktok-scraper', {
     hashtags: ['booktok'],

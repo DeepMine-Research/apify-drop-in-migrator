@@ -209,6 +209,31 @@ class TestMigratePython(unittest.TestCase):
             {"subtitlesMode": "ALWAYS_SUBTITLES"},
         )
 
+    def test_google_maps_all_places_area_sweep(self):
+        def migrate_gmaps(run_input):
+            return migrate.migrate_job("compass/crawler-google-places", run_input)
+
+        # deepmine/google-maps-scraper runs allPlacesNoSearchAction as an area sweep, so it passes through.
+        swept = migrate_gmaps({"allPlacesNoSearchAction": "all_places_no_search_ocr", "locationQuery": "Austin, TX"})
+        self.assertEqual(swept["input"]["allPlacesNoSearchAction"], "all_places_no_search_ocr")
+        self.assertEqual(swept["warnings"], [])
+        for area in (
+            {"city": "Austin", "state": "TX"},
+            {"countryCode": "us"},
+            {"customGeolocation": {"type": "Point", "coordinates": [-97.74, 30.27]}},
+            {"searchStringsArray": ["cafe"]},
+            {"startUrls": [{"url": "https://www.google.com/maps/search/cafe"}]},
+        ):
+            with self.subTest(area=area):
+                self.assertEqual(migrate_gmaps({"allPlacesNoSearchAction": "all_places_no_search_ocr", **area})["warnings"], [])
+
+        # Without an area or anything to search, the Actor stops the run, so the translator says why.
+        bare = migrate_gmaps({"allPlacesNoSearchAction": "all_places_no_search_ocr", "locationQuery": "  "})
+        self.assertEqual(len(bare["warnings"]), 1)
+        self.assertIn("every place in an area", bare["warnings"][0])
+        self.assertNotIn("not supported", bare["warnings"][0])
+        self.assertEqual(migrate_gmaps({"allPlacesNoSearchAction": ""})["warnings"], [])
+
     def test_estimate_savings(self):
         est = migrate.estimate_savings("apify/instagram-reel-scraper", 100_000, "business")
         self.assertEqual(est["currentMonthlyUsd"], 100.0)

@@ -108,15 +108,32 @@ def _transform_ig_reel_transcript(
         out["includeTranscript"] = True
 
 
+_GMAPS_AREA_KEYS = ("locationQuery", "city", "county", "state", "postalCode", "countryCode")
+
+
+def _gmaps_sweep_needs_area(src: dict[str, Any]) -> bool:
+    """True when allPlacesNoSearchAction is the whole job but no area is named, which the Actor refuses."""
+    if not src.get("allPlacesNoSearchAction"):
+        return False
+    if any(_to_string_array(src.get(k)) for k in ("searchStringsArray", "categoryFilterWords", "placeIds", "startUrls")):
+        return False
+    if any(isinstance(src.get(k), str) and src[k].strip() for k in _GMAPS_AREA_KEYS):
+        return False
+    if isinstance(src.get("customGeolocation"), dict):
+        return False
+    return not _to_string_array(src.get("locations"))
+
+
 def _transform_gmaps_compass(
     src: dict[str, Any], out: dict[str, Any], warnings: list[str], _options: dict[str, Any]
 ) -> None:
     if "maxLeadsEnrichmentDepartments" in out or "scrapeContacts" in src:
         out["scrapeContacts"] = src.get("scrapeContacts") is not False
         out.pop("maxLeadsEnrichmentDepartments", None)
-    if src.get("allPlacesNoSearchAction"):
+    if _gmaps_sweep_needs_area(src):
         warnings.append(
-            "allPlacesNoSearchAction is not supported; supply searchStringsArray or categoryFilterWords instead."
+            "allPlacesNoSearchAction sweeps every place in an area: add locationQuery, city, state, postalCode, "
+            "countryCode or customGeolocation, or the run stops without charging."
         )
 
 
