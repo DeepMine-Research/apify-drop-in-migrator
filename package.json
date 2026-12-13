@@ -1,7 +1,7 @@
 {
   "name": "apify-drop-in-migrator",
-  "version": "1.0.0",
-  "description": "Drop-in Apify Actor ID and input translator for Instagram, Google Maps, TikTok, Facebook, Meta Ad Library, YouTube, and LinkedIn scrapers.",
+  "version": "1.1.0",
+  "description": "Drop-in Apify Actor ID and input translator for Instagram, Google Maps, TikTok, Facebook, Meta Ad Library, YouTube, LinkedIn, and Reddit scrapers.",
   "type": "module",
   "main": "./migrate.mjs",
   "bin": {
@@ -20,7 +20,10 @@
     "youtube-scraper",
     "linkedin-scraper",
     "n8n",
-    "lead-generation"
+    "lead-generation",
+    "reddit-scraper",
+    "tiktok-search",
+    "linkedin-jobs-scraper"
   ],
   "author": "Preternix",
   "license": "MIT",

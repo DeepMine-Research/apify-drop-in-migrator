@@ -4,14 +4,14 @@
  *
  * Translate legacy Apify Actor IDs and input JSON payloads into drop-in
  * Preternix (deepmine/*) Actors across Instagram, Google Maps, TikTok,
- * Facebook/Meta, YouTube, and LinkedIn.
+ * Facebook/Meta, YouTube, LinkedIn, and Reddit.
  *
- * Verified Store list prices: December 11, 2026 (USD per 1,000 results, base tier).
+ * Verified Store list prices: December 13, 2026 (USD per 1,000 results, base tier).
  */
 
 import { pathToFileURL } from 'node:url';
 
-export const PRICE_VERIFIED_DATE = '2026-12-11';
+export const PRICE_VERIFIED_DATE = '2026-12-13';
 
 function toStringArray(value) {
   if (Array.isArray(value)) {
@@ -85,6 +85,35 @@ const TIKTOK_SCRAPER_RENAMES = {
   shouldDownloadSubtitles: 'includeSubtitles',
 };
 
+function fbPostsTransform(src, out, _warnings, options) {
+  if (options.apifyCompatible !== false && !('apifyCompatible' in out)) {
+    out.apifyCompatible = true;
+  }
+}
+
+function redditTransform(_src, out, warnings) {
+  for (const secretKey of ['sessionToken', 'cookie', 'cookies']) {
+    if (secretKey in out) {
+      delete out[secretKey];
+      warnings.push(`Removed ${secretKey}: deepmine/reddit-scraper reads public Reddit without a login.`);
+    }
+  }
+}
+
+const TIKTOK_SEARCH_ALTERNATIVE = Object.freeze({
+  'deepmine/tiktok-search-api': {
+    pricing: { targetFreePer1k: 0.24, targetBusinessPer1k: 0.17 },
+    note: 'Keyword, hashtag and creator search jobs; reads the same input as-is.',
+  },
+});
+
+const REELS_SEARCH_ALTERNATIVE = Object.freeze({
+  'deepmine/instagram-reels-search': {
+    pricing: { targetFreePer1k: 0.65, targetBusinessPer1k: 0.49 },
+    note: 'Reels by keyword, hashtag or profile with free transcripts; reads the same input as-is.',
+  },
+});
+
 export const MIGRATION_MAP = Object.freeze({
   // --- Instagram ---
   'apify/instagram-scraper': {
@@ -92,11 +121,12 @@ export const MIGRATION_MAP = Object.freeze({
     target: 'deepmine/instagram-scraper',
     pricing: { currentFreePer1k: 2.7, currentBusinessPer1k: 1.5, targetFreePer1k: 1.15, targetBusinessPer1k: 0.69 },
     renames: {},
+    alternatives: REELS_SEARCH_ALTERNATIVE,
   },
   'apify/instagram-profile-scraper': {
     platform: 'Instagram',
     target: 'deepmine/instagram-profile-scraper',
-    pricing: { currentFreePer1k: 2.6, currentBusinessPer1k: 1.6, targetFreePer1k: 1.09, targetBusinessPer1k: 0.49 },
+    pricing: { currentFreePer1k: 2.6, currentBusinessPer1k: 1.6, targetFreePer1k: 0.59, targetBusinessPer1k: 0.45 },
     renames: { resultsLimit: 'maxResults' },
     transform(src, out) {
       if (src.includeAboutSection === true) {
@@ -119,6 +149,7 @@ export const MIGRATION_MAP = Object.freeze({
       resultsLimit: 'maxReelsPerProfile',
       includeDownloadedVideo: 'includeVideoUrl',
     },
+    alternatives: REELS_SEARCH_ALTERNATIVE,
     transform(src, out, warnings) {
       if ('username' in out || 'usernames' in out || 'directUrls' in out) {
         const merged = mergeUniqueStrings(
@@ -181,12 +212,23 @@ export const MIGRATION_MAP = Object.freeze({
       }
     },
   },
+  'apidojo/instagram-scraper': {
+    platform: 'Instagram',
+    target: 'deepmine/instagram-reels-search',
+    pricing: { currentFreePer1k: 0.5, currentBusinessPer1k: 0.47, targetFreePer1k: 0.65, targetBusinessPer1k: 0.49 },
+    renames: {},
+    transform(_src, _out, warnings) {
+      warnings.push(
+        'deepmine/instagram-reels-search returns reels only; requests for posts, comments or profiles end at $0 with a message.',
+      );
+    },
+  },
 
   // --- Google Maps ---
   'compass/crawler-google-places': {
     platform: 'Google Maps',
     target: 'deepmine/google-maps-scraper',
-    pricing: { currentFreePer1k: 4.0, currentBusinessPer1k: 1.5, targetFreePer1k: 0.09, targetBusinessPer1k: 0.05 },
+    pricing: { currentFreePer1k: 4.0, currentBusinessPer1k: 1.5, targetFreePer1k: 0.07, targetBusinessPer1k: 0.05 },
     renames: {},
     transform(src, out, warnings) {
       if ('maxLeadsEnrichmentDepartments' in out || 'scrapeContacts' in src) {
@@ -204,7 +246,7 @@ export const MIGRATION_MAP = Object.freeze({
   'lukaskrivka/google-maps-with-contact-details': {
     platform: 'Google Maps',
     target: 'deepmine/google-maps-scraper',
-    pricing: { currentFreePer1k: 5.0, currentBusinessPer1k: 2.1, targetFreePer1k: 0.09, targetBusinessPer1k: 0.05 },
+    pricing: { currentFreePer1k: 5.0, currentBusinessPer1k: 2.1, targetFreePer1k: 0.07, targetBusinessPer1k: 0.05 },
     renames: {},
     transform(src, out) {
       if (!('scrapeContacts' in out)) {
@@ -212,13 +254,20 @@ export const MIGRATION_MAP = Object.freeze({
       }
     },
   },
+  'kaix/google-maps-places-scraper': {
+    platform: 'Google Maps',
+    target: 'deepmine/google-maps-scraper',
+    pricing: { currentFreePer1k: 0.08, currentBusinessPer1k: 0.06, targetFreePer1k: 0.07, targetBusinessPer1k: 0.05 },
+    renames: {},
+  },
 
   // --- TikTok ---
   'clockworks/tiktok-scraper': {
     platform: 'TikTok',
     target: 'deepmine/tiktok-scraper',
-    pricing: { currentFreePer1k: 3.7, currentBusinessPer1k: 1.7, targetFreePer1k: 0.28, targetBusinessPer1k: 0.19 },
+    pricing: { currentFreePer1k: 3.7, currentBusinessPer1k: 1.7, targetFreePer1k: 0.25, targetBusinessPer1k: 0.19 },
     renames: TIKTOK_SCRAPER_RENAMES,
+    alternatives: TIKTOK_SEARCH_ALTERNATIVE,
     transform(src, out) {
       if (!('outputFormat' in src) && Object.keys(TIKTOK_SCRAPER_RENAMES).some((key) => key in src)) {
         out.outputFormat = 'clockworks';
@@ -238,6 +287,19 @@ export const MIGRATION_MAP = Object.freeze({
       mostDiggs: 'maxLikes',
     },
   },
+  'apidojo/tiktok-scraper': {
+    platform: 'TikTok',
+    target: 'deepmine/tiktok-scraper',
+    pricing: { currentFreePer1k: 0.3, currentBusinessPer1k: 0.291, targetFreePer1k: 0.25, targetBusinessPer1k: 0.19 },
+    renames: {},
+    alternatives: TIKTOK_SEARCH_ALTERNATIVE,
+  },
+  'apidojo/tiktok-profile-scraper': {
+    platform: 'TikTok',
+    target: 'deepmine/tiktok-scraper',
+    pricing: { currentFreePer1k: 0.3, currentBusinessPer1k: 0.291, targetFreePer1k: 0.25, targetBusinessPer1k: 0.19 },
+    renames: {},
+  },
 
   // --- Facebook & Meta Ad Library ---
   'apify/facebook-posts-scraper': {
@@ -245,10 +307,13 @@ export const MIGRATION_MAP = Object.freeze({
     target: 'deepmine/facebook-posts-scraper',
     pricing: { currentFreePer1k: 5.0, currentBusinessPer1k: 2.0, targetFreePer1k: 0.89, targetBusinessPer1k: 0.49 },
     renames: {},
-    transform(src, out, _warnings, options) {
-      if (options.apifyCompatible !== false && !('apifyCompatible' in out)) {
-        out.apifyCompatible = true;
-      }
+    transform: fbPostsTransform,
+    alternatives: {
+      'deepmine/facebook-scraper': {
+        pricing: { targetFreePer1k: 0.99, targetBusinessPer1k: 0.69 },
+        transform: fbPostsTransform,
+        note: 'Page tracker with reactions by type, keyword search and opt-in comments; reads the same input as-is.',
+      },
     },
   },
   'apify/facebook-pages-scraper': {
@@ -260,7 +325,7 @@ export const MIGRATION_MAP = Object.freeze({
   'apify/facebook-comments-scraper': {
     platform: 'Facebook',
     target: 'deepmine/facebook-comments-scraper',
-    pricing: { currentFreePer1k: 2.5, currentBusinessPer1k: 1.4, targetFreePer1k: 0.29, targetBusinessPer1k: 0.19 },
+    pricing: { currentFreePer1k: 2.5, currentBusinessPer1k: 1.4, targetFreePer1k: 0.15, targetBusinessPer1k: 0.12 },
     renames: {},
   },
   'apify/facebook-groups-scraper': {
@@ -278,7 +343,7 @@ export const MIGRATION_MAP = Object.freeze({
   'apify/facebook-ads-scraper': {
     platform: 'Meta Ad Library',
     target: 'deepmine/meta-ad-library',
-    pricing: { currentFreePer1k: 5.8, currentBusinessPer1k: 3.4, targetFreePer1k: 0.14, targetBusinessPer1k: 0.1 },
+    pricing: { currentFreePer1k: 5.8, currentBusinessPer1k: 3.4, targetFreePer1k: 0.13, targetBusinessPer1k: 0.1 },
     renames: {
       urls: 'startUrls',
       resultsLimit: 'maxAdsPerQuery',
@@ -293,7 +358,7 @@ export const MIGRATION_MAP = Object.freeze({
   'curious_coder/facebook-ads-library-scraper': {
     platform: 'Meta Ad Library',
     target: 'deepmine/meta-ad-library',
-    pricing: { currentFreePer1k: 0.75, currentBusinessPer1k: 0.75, targetFreePer1k: 0.14, targetBusinessPer1k: 0.1 },
+    pricing: { currentFreePer1k: 0.75, currentBusinessPer1k: 0.75, targetFreePer1k: 0.13, targetBusinessPer1k: 0.1 },
     renames: {
       urls: 'startUrls',
       count: 'maxAdsPerQuery',
@@ -311,7 +376,7 @@ export const MIGRATION_MAP = Object.freeze({
   'streamers/youtube-scraper': {
     platform: 'YouTube',
     target: 'deepmine/youtube-scraper',
-    pricing: { currentFreePer1k: 4.0, currentBusinessPer1k: 2.4, targetFreePer1k: 0.29, targetBusinessPer1k: 0.19 },
+    pricing: { currentFreePer1k: 4.0, currentBusinessPer1k: 2.4, targetFreePer1k: 0.25, targetBusinessPer1k: 0.19 },
     renames: {},
     transform(src, out) {
       if ('downloadSubtitles' in out) {
@@ -320,6 +385,17 @@ export const MIGRATION_MAP = Object.freeze({
         if (wantSubs && !('subtitlesMode' in out)) {
           out.subtitlesMode = 'ALWAYS_SUBTITLES';
         }
+      }
+    },
+  },
+  'apidojo/youtube-scraper': {
+    platform: 'YouTube',
+    target: 'deepmine/youtube-scraper',
+    pricing: { currentFreePer1k: 0.5, currentBusinessPer1k: 0.485, targetFreePer1k: 0.25, targetBusinessPer1k: 0.19 },
+    renames: {},
+    transform(_src, out) {
+      if ('startUrls' in out) {
+        out.startUrls = toRequestObjects(out.startUrls);
       }
     },
   },
@@ -431,7 +507,7 @@ export const MIGRATION_MAP = Object.freeze({
   'curious_coder/linkedin-jobs-scraper': {
     platform: 'LinkedIn',
     target: 'deepmine/linkedin-jobs-search',
-    pricing: { currentFreePer1k: null, currentBusinessPer1k: null, targetFreePer1k: 0.35, targetBusinessPer1k: 0.19 },
+    pricing: { currentFreePer1k: 2.0, currentBusinessPer1k: 1.0, targetFreePer1k: 0.1, targetBusinessPer1k: 0.095 },
     renames: {
       urls: 'searchUrls',
       count: 'maxResults',
@@ -446,12 +522,47 @@ export const MIGRATION_MAP = Object.freeze({
   'bebity/linkedin-jobs-scraper': {
     platform: 'LinkedIn',
     target: 'deepmine/linkedin-jobs-search',
-    pricing: { currentFreePer1k: null, currentBusinessPer1k: null, targetFreePer1k: 0.35, targetBusinessPer1k: 0.19 },
+    pricing: { currentFreePer1k: 1.5, currentBusinessPer1k: 1.0, targetFreePer1k: 0.1, targetBusinessPer1k: 0.095 },
     renames: {
       title: 'keywords',
       rows: 'maxResults',
       publishedAt: 'postedWithin',
     },
+  },
+  'valig/linkedin-jobs-scraper': {
+    platform: 'LinkedIn',
+    target: 'deepmine/linkedin-jobs-search',
+    pricing: { currentFreePer1k: 0.4, currentBusinessPer1k: 0.28, targetFreePer1k: 0.1, targetBusinessPer1k: 0.095 },
+    renames: {},
+  },
+  'kaix/linkedin-jobs-scraper': {
+    platform: 'LinkedIn',
+    target: 'deepmine/linkedin-jobs-search',
+    pricing: { currentFreePer1k: 0.06, currentBusinessPer1k: 0.05, targetFreePer1k: 0.1, targetBusinessPer1k: 0.095 },
+    renames: {},
+  },
+
+  // --- Reddit ---
+  'trudax/reddit-scraper-lite': {
+    platform: 'Reddit',
+    target: 'deepmine/reddit-scraper',
+    pricing: { currentFreePer1k: 1.8, currentBusinessPer1k: 1.0, targetFreePer1k: 0.07, targetBusinessPer1k: 0.05 },
+    renames: {},
+    transform: redditTransform,
+  },
+  'trudax/reddit-scraper': {
+    platform: 'Reddit',
+    target: 'deepmine/reddit-scraper',
+    pricing: { currentFreePer1k: 0.1, currentBusinessPer1k: 0.1, targetFreePer1k: 0.07, targetBusinessPer1k: 0.05 },
+    renames: {},
+    transform: redditTransform,
+  },
+  'automation-lab/reddit-scraper': {
+    platform: 'Reddit',
+    target: 'deepmine/reddit-scraper',
+    pricing: { currentFreePer1k: 1.15, currentBusinessPer1k: 0.6, targetFreePer1k: 0.07, targetBusinessPer1k: 0.05 },
+    renames: {},
+    transform: redditTransform,
   },
 });
 
@@ -474,6 +585,29 @@ export function toRestActorId(actorId) {
   return normalizeActorId(actorId).replace('/', '~');
 }
 
+// Pick the default drop-in or a listed alternative. Alternatives read the source input as-is.
+function resolveTarget(spec, target) {
+  if (target === undefined || target === null || normalizeActorId(target) === spec.target) {
+    return { target: spec.target, renames: spec.renames ?? {}, transform: spec.transform, pricing: spec.pricing };
+  }
+  const wanted = normalizeActorId(target);
+  const alt = spec.alternatives?.[wanted];
+  if (!alt) {
+    const options = [spec.target, ...Object.keys(spec.alternatives ?? {})].join(', ');
+    throw new Error(`"${wanted}" is not a listed drop-in for this Actor. Choose one of: ${options}.`);
+  }
+  return {
+    target: wanted,
+    renames: alt.renames ?? {},
+    transform: alt.transform,
+    pricing: {
+      currentFreePer1k: spec.pricing.currentFreePer1k,
+      currentBusinessPer1k: spec.pricing.currentBusinessPer1k,
+      ...alt.pricing,
+    },
+  };
+}
+
 export function migrateJob(actorId, input = {}, options = {}) {
   const sourceActorId = normalizeActorId(actorId);
   const spec = MIGRATION_MAP[sourceActorId];
@@ -494,8 +628,9 @@ export function migrateJob(actorId, input = {}, options = {}) {
     };
   }
 
+  const chosen = resolveTarget(spec, options.target);
   const out = {};
-  const renames = spec.renames ?? {};
+  const renames = chosen.renames;
   for (const [key, value] of Object.entries(rawInput)) {
     const targetKey = renames[key] ?? key;
     if (!(targetKey in out)) {
@@ -504,23 +639,24 @@ export function migrateJob(actorId, input = {}, options = {}) {
   }
 
   const warnings = [];
-  if (typeof spec.transform === 'function') {
-    spec.transform(rawInput, out, warnings, options);
+  if (typeof chosen.transform === 'function') {
+    chosen.transform(rawInput, out, warnings, options);
   }
 
   return {
     sourceActorId,
-    actorId: spec.target,
-    restEndpoint: `https://api.apify.com/v2/acts/${toRestActorId(spec.target)}/run-sync-get-dataset-items`,
+    actorId: chosen.target,
+    restEndpoint: `https://api.apify.com/v2/acts/${toRestActorId(chosen.target)}/run-sync-get-dataset-items`,
     matched: true,
     platform: spec.platform,
     input: out,
     warnings,
-    pricing: { ...spec.pricing, verifiedDate: PRICE_VERIFIED_DATE },
+    pricing: { ...chosen.pricing, verifiedDate: PRICE_VERIFIED_DATE },
+    alternatives: [spec.target, ...Object.keys(spec.alternatives ?? {})].filter((t) => t !== chosen.target),
   };
 }
 
-export function estimateSavings(actorId, monthlyRows, plan = 'business') {
+export function estimateSavings(actorId, monthlyRows, plan = 'business', { target } = {}) {
   const sourceActorId = normalizeActorId(actorId);
   const spec = MIGRATION_MAP[sourceActorId];
   const rows = Number(monthlyRows);
@@ -545,15 +681,16 @@ export function estimateSavings(actorId, monthlyRows, plan = 'business') {
     };
   }
 
-  const currentRate = normalizedPlan === 'free' ? spec.pricing.currentFreePer1k : spec.pricing.currentBusinessPer1k;
-  const targetRate = normalizedPlan === 'free' ? spec.pricing.targetFreePer1k : spec.pricing.targetBusinessPer1k;
+  const chosen = resolveTarget(spec, target);
+  const currentRate = normalizedPlan === 'free' ? chosen.pricing.currentFreePer1k : chosen.pricing.currentBusinessPer1k;
+  const targetRate = normalizedPlan === 'free' ? chosen.pricing.targetFreePer1k : chosen.pricing.targetBusinessPer1k;
   const targetMonthlyUsd = Number(((targetRate * rows) / 1000).toFixed(2));
 
   if (currentRate === null || currentRate === undefined) {
     return {
       matched: true,
       sourceActorId,
-      targetActorId: spec.target,
+      targetActorId: chosen.target,
       plan: normalizedPlan,
       monthlyRows: rows,
       currentMonthlyUsd: null,
@@ -573,7 +710,7 @@ export function estimateSavings(actorId, monthlyRows, plan = 'business') {
   return {
     matched: true,
     sourceActorId,
-    targetActorId: spec.target,
+    targetActorId: chosen.target,
     plan: normalizedPlan,
     monthlyRows: rows,
     currentMonthlyUsd,
@@ -598,16 +735,25 @@ export async function runMigrated(client, actorId, input = {}, { maxTotalChargeU
   };
 }
 
+function money(value) {
+  return Math.abs(Math.round(value * 100) / 100 - value) < 1e-9 ? `$${value.toFixed(2)}` : `$${value.toFixed(3)}`;
+}
+
 function printList() {
   console.log(`Supported Apify drop-in migrations (verified ${PRICE_VERIFIED_DATE}, USD per 1k base results):\n`);
   for (const [source, spec] of Object.entries(MIGRATION_MAP)) {
     const cur =
       spec.pricing.currentFreePer1k !== null
-        ? `$${spec.pricing.currentFreePer1k.toFixed(2)} Free / $${spec.pricing.currentBusinessPer1k.toFixed(2)} Bus`
+        ? `${money(spec.pricing.currentFreePer1k)} Free / ${money(spec.pricing.currentBusinessPer1k)} Bus`
         : 'check Store';
-    const tgt = `$${spec.pricing.targetFreePer1k.toFixed(2)} Free / $${spec.pricing.targetBusinessPer1k.toFixed(2)} Bus`;
+    const tgt = `${money(spec.pricing.targetFreePer1k)} Free / ${money(spec.pricing.targetBusinessPer1k)} Bus`;
     console.log(`${spec.platform.padEnd(16)} ${source} -> ${spec.target}`);
     console.log(`${''.padEnd(16)} Current: ${cur} | Drop-in: ${tgt}`);
+    for (const [altId, alt] of Object.entries(spec.alternatives ?? {})) {
+      console.log(
+        `${''.padEnd(16)} Also: --target ${altId} (${money(alt.pricing.targetFreePer1k)} Free / ${money(alt.pricing.targetBusinessPer1k)} Bus)`,
+      );
+    }
   }
 }
 
@@ -616,13 +762,24 @@ async function runCli(argv) {
     console.log(
       [
         'Usage:',
-        '  node migrate.mjs <current-actor-id> \'<input-json>\'',
+        '  node migrate.mjs <current-actor-id> \'<input-json>\' [--target deepmine/<actor>]',
         '  node migrate.mjs --list',
-        '  node migrate.mjs --estimate <current-actor-id> <monthly-rows> [--plan free|business]',
-        '  APIFY_TOKEN=... node migrate.mjs --run <current-actor-id> \'<input-json>\' [--max-charge 0.5]',
+        '  node migrate.mjs --estimate <current-actor-id> <monthly-rows> [--plan free|business] [--target deepmine/<actor>]',
+        '  APIFY_TOKEN=... node migrate.mjs --run <current-actor-id> \'<input-json>\' [--max-charge 0.5] [--target deepmine/<actor>]',
       ].join('\n'),
     );
     return 0;
+  }
+
+  let target;
+  const targetIdx = argv.indexOf('--target');
+  if (targetIdx !== -1) {
+    target = argv[targetIdx + 1];
+    if (!target) {
+      console.error('--target needs a deepmine Actor ID.');
+      return 1;
+    }
+    argv = [...argv.slice(0, targetIdx), ...argv.slice(targetIdx + 2)];
   }
 
   if (argv[0] === '--list') {
@@ -639,7 +796,7 @@ async function runCli(argv) {
       console.error('Usage: node migrate.mjs --estimate <current-actor-id> <monthly-rows> [--plan free|business]');
       return 1;
     }
-    console.log(JSON.stringify(estimateSavings(actorId, rows, plan), null, 2));
+    console.log(JSON.stringify(estimateSavings(actorId, rows, plan, { target }), null, 2));
     return 0;
   }
 
@@ -658,14 +815,14 @@ async function runCli(argv) {
     }
     const { ApifyClient } = await import('apify-client');
     const client = new ApifyClient({ token: process.env.APIFY_TOKEN });
-    const result = await runMigrated(client, actorId, JSON.parse(rawJson), { maxTotalChargeUsd });
+    const result = await runMigrated(client, actorId, JSON.parse(rawJson), { maxTotalChargeUsd, target });
     console.log(`${result.actorId}: ${result.status}, ${result.items.length} items`);
     return 0;
   }
 
   const [actorId, rawJson = '{}'] = argv;
   const parsed = JSON.parse(rawJson);
-  console.log(JSON.stringify(migrateJob(actorId, parsed), null, 2));
+  console.log(JSON.stringify(migrateJob(actorId, parsed, { target }), null, 2));
   return 0;
 }
 

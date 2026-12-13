@@ -3,9 +3,9 @@
 
 Translate legacy Apify Actor IDs and input JSON payloads into drop-in
 Preternix (deepmine/*) Actors across Instagram, Google Maps, TikTok,
-Facebook/Meta, YouTube, and LinkedIn.
+Facebook/Meta, YouTube, LinkedIn, and Reddit.
 
-Verified Store list prices: December 11, 2026 (USD per 1,000 results, base tier).
+Verified Store list prices: December 13, 2026 (USD per 1,000 results, base tier).
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import sys
 from decimal import Decimal
 from typing import Any, Callable
 
-PRICE_VERIFIED_DATE = "2026-12-11"
+PRICE_VERIFIED_DATE = "2026-12-13"
 
 
 def _to_string_array(value: Any) -> list[str]:
@@ -256,6 +256,30 @@ def _transform_linkedin_jobs_urls(
         out["searchUrls"] = _to_string_array(out["searchUrls"])
 
 
+def _transform_reddit(
+    _src: dict[str, Any], out: dict[str, Any], warnings: list[str], _options: dict[str, Any]
+) -> None:
+    for secret_key in ("sessionToken", "cookie", "cookies"):
+        if secret_key in out:
+            out.pop(secret_key, None)
+            warnings.append(f"Removed {secret_key}: deepmine/reddit-scraper reads public Reddit without a login.")
+
+
+def _transform_youtube_apidojo(
+    _src: dict[str, Any], out: dict[str, Any], _warnings: list[str], _options: dict[str, Any]
+) -> None:
+    if "startUrls" in out:
+        out["startUrls"] = _to_request_objects(out["startUrls"])
+
+
+def _transform_ig_reels_search_apidojo(
+    _src: dict[str, Any], _out: dict[str, Any], warnings: list[str], _options: dict[str, Any]
+) -> None:
+    warnings.append(
+        "deepmine/instagram-reels-search returns reels only; requests for posts, comments or profiles end at $0 with a message."
+    )
+
+
 TransformFn = Callable[[dict[str, Any], dict[str, Any], list[str], dict[str, Any]], None]
 
 MIGRATION_MAP: dict[str, dict[str, Any]] = {
@@ -265,11 +289,17 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
         "target": "deepmine/instagram-scraper",
         "pricing": {"currentFreePer1k": 2.7, "currentBusinessPer1k": 1.5, "targetFreePer1k": 1.15, "targetBusinessPer1k": 0.69},
         "renames": {},
+        "alternatives": {
+            "deepmine/instagram-reels-search": {
+                "pricing": {"targetFreePer1k": 0.65, "targetBusinessPer1k": 0.49},
+                "note": "Reels by keyword, hashtag or profile with free transcripts; reads the same input as-is.",
+            },
+        },
     },
     "apify/instagram-profile-scraper": {
         "platform": "Instagram",
         "target": "deepmine/instagram-profile-scraper",
-        "pricing": {"currentFreePer1k": 2.6, "currentBusinessPer1k": 1.6, "targetFreePer1k": 1.09, "targetBusinessPer1k": 0.49},
+        "pricing": {"currentFreePer1k": 2.6, "currentBusinessPer1k": 1.6, "targetFreePer1k": 0.59, "targetBusinessPer1k": 0.45},
         "renames": {"resultsLimit": "maxResults"},
         "transform": _transform_ig_profile,
     },
@@ -282,6 +312,12 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
             "includeDownloadedVideo": "includeVideoUrl",
         },
         "transform": _transform_ig_reels,
+        "alternatives": {
+            "deepmine/instagram-reels-search": {
+                "pricing": {"targetFreePer1k": 0.65, "targetBusinessPer1k": 0.49},
+                "note": "Reels by keyword, hashtag or profile with free transcripts; reads the same input as-is.",
+            },
+        },
     },
     "apify/instagram-search-scraper": {
         "platform": "Instagram",
@@ -308,28 +344,47 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
         "renames": {"resultsLimit": "maxReelsPerProfile"},
         "transform": _transform_ig_reel_transcript,
     },
+    "apidojo/instagram-scraper": {
+        "platform": "Instagram",
+        "target": "deepmine/instagram-reels-search",
+        "pricing": {"currentFreePer1k": 0.5, "currentBusinessPer1k": 0.47, "targetFreePer1k": 0.65, "targetBusinessPer1k": 0.49},
+        "renames": {},
+        "transform": _transform_ig_reels_search_apidojo,
+    },
     # --- Google Maps ---
     "compass/crawler-google-places": {
         "platform": "Google Maps",
         "target": "deepmine/google-maps-scraper",
-        "pricing": {"currentFreePer1k": 4.0, "currentBusinessPer1k": 1.5, "targetFreePer1k": 0.09, "targetBusinessPer1k": 0.05},
+        "pricing": {"currentFreePer1k": 4.0, "currentBusinessPer1k": 1.5, "targetFreePer1k": 0.07, "targetBusinessPer1k": 0.05},
         "renames": {},
         "transform": _transform_gmaps_compass,
     },
     "lukaskrivka/google-maps-with-contact-details": {
         "platform": "Google Maps",
         "target": "deepmine/google-maps-scraper",
-        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 2.1, "targetFreePer1k": 0.09, "targetBusinessPer1k": 0.05},
+        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 2.1, "targetFreePer1k": 0.07, "targetBusinessPer1k": 0.05},
         "renames": {},
         "transform": _transform_gmaps_contacts,
+    },
+    "kaix/google-maps-places-scraper": {
+        "platform": "Google Maps",
+        "target": "deepmine/google-maps-scraper",
+        "pricing": {"currentFreePer1k": 0.08, "currentBusinessPer1k": 0.06, "targetFreePer1k": 0.07, "targetBusinessPer1k": 0.05},
+        "renames": {},
     },
     # --- TikTok ---
     "clockworks/tiktok-scraper": {
         "platform": "TikTok",
         "target": "deepmine/tiktok-scraper",
-        "pricing": {"currentFreePer1k": 3.7, "currentBusinessPer1k": 1.7, "targetFreePer1k": 0.28, "targetBusinessPer1k": 0.19},
+        "pricing": {"currentFreePer1k": 3.7, "currentBusinessPer1k": 1.7, "targetFreePer1k": 0.25, "targetBusinessPer1k": 0.19},
         "renames": _TIKTOK_SCRAPER_RENAMES,
         "transform": _transform_tiktok_scraper,
+        "alternatives": {
+            "deepmine/tiktok-search-api": {
+                "pricing": {"targetFreePer1k": 0.24, "targetBusinessPer1k": 0.17},
+                "note": "Keyword, hashtag and creator search jobs; reads the same input as-is.",
+            },
+        },
     },
     "clockworks/tiktok-profile-scraper": {
         "platform": "TikTok",
@@ -344,6 +399,24 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
             "mostDiggs": "maxLikes",
         },
     },
+    "apidojo/tiktok-scraper": {
+        "platform": "TikTok",
+        "target": "deepmine/tiktok-scraper",
+        "pricing": {"currentFreePer1k": 0.3, "currentBusinessPer1k": 0.291, "targetFreePer1k": 0.25, "targetBusinessPer1k": 0.19},
+        "renames": {},
+        "alternatives": {
+            "deepmine/tiktok-search-api": {
+                "pricing": {"targetFreePer1k": 0.24, "targetBusinessPer1k": 0.17},
+                "note": "Keyword, hashtag and creator search jobs; reads the same input as-is.",
+            },
+        },
+    },
+    "apidojo/tiktok-profile-scraper": {
+        "platform": "TikTok",
+        "target": "deepmine/tiktok-scraper",
+        "pricing": {"currentFreePer1k": 0.3, "currentBusinessPer1k": 0.291, "targetFreePer1k": 0.25, "targetBusinessPer1k": 0.19},
+        "renames": {},
+    },
     # --- Facebook & Meta Ad Library ---
     "apify/facebook-posts-scraper": {
         "platform": "Facebook",
@@ -351,6 +424,13 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
         "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 2.0, "targetFreePer1k": 0.89, "targetBusinessPer1k": 0.49},
         "renames": {},
         "transform": _transform_fb_posts,
+        "alternatives": {
+            "deepmine/facebook-scraper": {
+                "pricing": {"targetFreePer1k": 0.99, "targetBusinessPer1k": 0.69},
+                "transform": _transform_fb_posts,
+                "note": "Page tracker with reactions by type, keyword search and opt-in comments; reads the same input as-is.",
+            },
+        },
     },
     "apify/facebook-pages-scraper": {
         "platform": "Facebook",
@@ -361,7 +441,7 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "apify/facebook-comments-scraper": {
         "platform": "Facebook",
         "target": "deepmine/facebook-comments-scraper",
-        "pricing": {"currentFreePer1k": 2.5, "currentBusinessPer1k": 1.4, "targetFreePer1k": 0.29, "targetBusinessPer1k": 0.19},
+        "pricing": {"currentFreePer1k": 2.5, "currentBusinessPer1k": 1.4, "targetFreePer1k": 0.15, "targetBusinessPer1k": 0.12},
         "renames": {},
     },
     "apify/facebook-groups-scraper": {
@@ -379,7 +459,7 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "apify/facebook-ads-scraper": {
         "platform": "Meta Ad Library",
         "target": "deepmine/meta-ad-library",
-        "pricing": {"currentFreePer1k": 5.8, "currentBusinessPer1k": 3.4, "targetFreePer1k": 0.14, "targetBusinessPer1k": 0.1},
+        "pricing": {"currentFreePer1k": 5.8, "currentBusinessPer1k": 3.4, "targetFreePer1k": 0.13, "targetBusinessPer1k": 0.1},
         "renames": {
             "urls": "startUrls",
             "resultsLimit": "maxAdsPerQuery",
@@ -390,7 +470,7 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "curious_coder/facebook-ads-library-scraper": {
         "platform": "Meta Ad Library",
         "target": "deepmine/meta-ad-library",
-        "pricing": {"currentFreePer1k": 0.75, "currentBusinessPer1k": 0.75, "targetFreePer1k": 0.14, "targetBusinessPer1k": 0.1},
+        "pricing": {"currentFreePer1k": 0.75, "currentBusinessPer1k": 0.75, "targetFreePer1k": 0.13, "targetBusinessPer1k": 0.1},
         "renames": {
             "urls": "startUrls",
             "count": "maxAdsPerQuery",
@@ -403,9 +483,16 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "streamers/youtube-scraper": {
         "platform": "YouTube",
         "target": "deepmine/youtube-scraper",
-        "pricing": {"currentFreePer1k": 4.0, "currentBusinessPer1k": 2.4, "targetFreePer1k": 0.29, "targetBusinessPer1k": 0.19},
+        "pricing": {"currentFreePer1k": 4.0, "currentBusinessPer1k": 2.4, "targetFreePer1k": 0.25, "targetBusinessPer1k": 0.19},
         "renames": {},
         "transform": _transform_youtube,
+    },
+    "apidojo/youtube-scraper": {
+        "platform": "YouTube",
+        "target": "deepmine/youtube-scraper",
+        "pricing": {"currentFreePer1k": 0.5, "currentBusinessPer1k": 0.485, "targetFreePer1k": 0.25, "targetBusinessPer1k": 0.19},
+        "renames": {},
+        "transform": _transform_youtube_apidojo,
     },
     "pintostudio/youtube-transcript-scraper": {
         "platform": "YouTube",
@@ -453,7 +540,7 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "curious_coder/linkedin-jobs-scraper": {
         "platform": "LinkedIn",
         "target": "deepmine/linkedin-jobs-search",
-        "pricing": {"currentFreePer1k": None, "currentBusinessPer1k": None, "targetFreePer1k": 0.35, "targetBusinessPer1k": 0.19},
+        "pricing": {"currentFreePer1k": 2.0, "currentBusinessPer1k": 1.0, "targetFreePer1k": 0.1, "targetBusinessPer1k": 0.095},
         "renames": {
             "urls": "searchUrls",
             "count": "maxResults",
@@ -464,16 +551,76 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "bebity/linkedin-jobs-scraper": {
         "platform": "LinkedIn",
         "target": "deepmine/linkedin-jobs-search",
-        "pricing": {"currentFreePer1k": None, "currentBusinessPer1k": None, "targetFreePer1k": 0.35, "targetBusinessPer1k": 0.19},
+        "pricing": {"currentFreePer1k": 1.5, "currentBusinessPer1k": 1.0, "targetFreePer1k": 0.1, "targetBusinessPer1k": 0.095},
         "renames": {
             "title": "keywords",
             "rows": "maxResults",
             "publishedAt": "postedWithin",
         },
     },
+    "valig/linkedin-jobs-scraper": {
+        "platform": "LinkedIn",
+        "target": "deepmine/linkedin-jobs-search",
+        "pricing": {"currentFreePer1k": 0.4, "currentBusinessPer1k": 0.28, "targetFreePer1k": 0.1, "targetBusinessPer1k": 0.095},
+        "renames": {},
+    },
+    "kaix/linkedin-jobs-scraper": {
+        "platform": "LinkedIn",
+        "target": "deepmine/linkedin-jobs-search",
+        "pricing": {"currentFreePer1k": 0.06, "currentBusinessPer1k": 0.05, "targetFreePer1k": 0.1, "targetBusinessPer1k": 0.095},
+        "renames": {},
+    },
+    # --- Reddit ---
+    "trudax/reddit-scraper-lite": {
+        "platform": "Reddit",
+        "target": "deepmine/reddit-scraper",
+        "pricing": {"currentFreePer1k": 1.8, "currentBusinessPer1k": 1.0, "targetFreePer1k": 0.07, "targetBusinessPer1k": 0.05},
+        "renames": {},
+        "transform": _transform_reddit,
+    },
+    "trudax/reddit-scraper": {
+        "platform": "Reddit",
+        "target": "deepmine/reddit-scraper",
+        "pricing": {"currentFreePer1k": 0.1, "currentBusinessPer1k": 0.1, "targetFreePer1k": 0.07, "targetBusinessPer1k": 0.05},
+        "renames": {},
+        "transform": _transform_reddit,
+    },
+    "automation-lab/reddit-scraper": {
+        "platform": "Reddit",
+        "target": "deepmine/reddit-scraper",
+        "pricing": {"currentFreePer1k": 1.15, "currentBusinessPer1k": 0.6, "targetFreePer1k": 0.07, "targetBusinessPer1k": 0.05},
+        "renames": {},
+        "transform": _transform_reddit,
+    },
 }
 
 DROP_IN: dict[str, str] = {src: cfg["target"] for src, cfg in MIGRATION_MAP.items()}
+
+
+def _resolve_target(spec: dict[str, Any], target: str | None) -> dict[str, Any]:
+    """Pick the default drop-in or a listed alternative. Alternatives read the source input as-is."""
+    if target is None or normalize_actor_id(target) == spec["target"]:
+        return {
+            "target": spec["target"],
+            "renames": spec.get("renames", {}),
+            "transform": spec.get("transform"),
+            "pricing": spec["pricing"],
+        }
+    wanted = normalize_actor_id(target)
+    alt = spec.get("alternatives", {}).get(wanted)
+    if alt is None:
+        options = ", ".join([spec["target"], *spec.get("alternatives", {}).keys()])
+        raise ValueError(f'"{wanted}" is not a listed drop-in for this Actor. Choose one of: {options}.')
+    return {
+        "target": wanted,
+        "renames": alt.get("renames", {}),
+        "transform": alt.get("transform"),
+        "pricing": {
+            "currentFreePer1k": spec["pricing"]["currentFreePer1k"],
+            "currentBusinessPer1k": spec["pricing"]["currentBusinessPer1k"],
+            **alt["pricing"],
+        },
+    }
 
 
 def normalize_actor_id(actor_id: str) -> str:
@@ -496,6 +643,7 @@ def migrate_job(
     run_input: dict[str, Any] | None = None,
     *,
     apify_compatible: bool = True,
+    target: str | None = None,
 ) -> dict[str, Any]:
     source_actor_id = normalize_actor_id(actor_id)
     spec = MIGRATION_MAP.get(source_actor_id)
@@ -517,31 +665,35 @@ def migrate_job(
             "pricing": None,
         }
 
+    chosen = _resolve_target(spec, target)
     out: dict[str, Any] = {}
-    renames = spec.get("renames", {})
+    renames = chosen["renames"]
     for key, value in raw_input.items():
         target_key = renames.get(key, key)
         if target_key not in out:
             out[target_key] = copy.deepcopy(value)
 
     warnings: list[str] = []
-    transform: TransformFn | None = spec.get("transform")
+    transform: TransformFn | None = chosen["transform"]
     if callable(transform):
         transform(raw_input, out, warnings, {"apify_compatible": apify_compatible})
 
     return {
         "sourceActorId": source_actor_id,
-        "actorId": spec["target"],
-        "restEndpoint": f"https://api.apify.com/v2/acts/{to_rest_actor_id(spec['target'])}/run-sync-get-dataset-items",
+        "actorId": chosen["target"],
+        "restEndpoint": f"https://api.apify.com/v2/acts/{to_rest_actor_id(chosen['target'])}/run-sync-get-dataset-items",
         "matched": True,
         "platform": spec["platform"],
         "input": out,
         "warnings": warnings,
-        "pricing": {**spec["pricing"], "verifiedDate": PRICE_VERIFIED_DATE},
+        "pricing": {**chosen["pricing"], "verifiedDate": PRICE_VERIFIED_DATE},
+        "alternatives": [t for t in [spec["target"], *spec.get("alternatives", {})] if t != chosen["target"]],
     }
 
 
-def estimate_savings(actor_id: str, monthly_rows: int | float, plan: str = "business") -> dict[str, Any]:
+def estimate_savings(
+    actor_id: str, monthly_rows: int | float, plan: str = "business", *, target: str | None = None
+) -> dict[str, Any]:
     source_actor_id = normalize_actor_id(actor_id)
     spec = MIGRATION_MAP.get(source_actor_id)
     if isinstance(monthly_rows, bool) or not isinstance(monthly_rows, (int, float)) or monthly_rows < 0:
@@ -563,7 +715,8 @@ def estimate_savings(actor_id: str, monthly_rows: int | float, plan: str = "busi
             "verifiedDate": PRICE_VERIFIED_DATE,
         }
 
-    pricing = spec["pricing"]
+    chosen = _resolve_target(spec, target)
+    pricing = chosen["pricing"]
     current_rate = pricing["currentFreePer1k"] if normalized_plan == "free" else pricing["currentBusinessPer1k"]
     target_rate = pricing["targetFreePer1k"] if normalized_plan == "free" else pricing["targetBusinessPer1k"]
     target_monthly = round((target_rate * monthly_rows) / 1000, 2)
@@ -572,7 +725,7 @@ def estimate_savings(actor_id: str, monthly_rows: int | float, plan: str = "busi
         return {
             "matched": True,
             "sourceActorId": source_actor_id,
-            "targetActorId": spec["target"],
+            "targetActorId": chosen["target"],
             "plan": normalized_plan,
             "monthlyRows": monthly_rows,
             "currentMonthlyUsd": None,
@@ -591,7 +744,7 @@ def estimate_savings(actor_id: str, monthly_rows: int | float, plan: str = "busi
     return {
         "matched": True,
         "sourceActorId": source_actor_id,
-        "targetActorId": spec["target"],
+        "targetActorId": chosen["target"],
         "plan": normalized_plan,
         "monthlyRows": monthly_rows,
         "currentMonthlyUsd": current_monthly,
@@ -610,8 +763,9 @@ def run_migrated(
     *,
     max_total_charge_usd: Decimal = Decimal("0.5"),
     apify_compatible: bool = True,
+    target: str | None = None,
 ) -> dict[str, Any]:
-    job = migrate_job(actor_id, run_input, apify_compatible=apify_compatible)
+    job = migrate_job(actor_id, run_input, apify_compatible=apify_compatible, target=target)
     run = client.actor(job["actorId"]).call(
         run_input=job["input"],
         max_total_charge_usd=max_total_charge_usd,
@@ -626,18 +780,25 @@ def run_migrated(
     }
 
 
+def _money(value: float) -> str:
+    return f"${value:.2f}" if abs(round(value, 2) - value) < 1e-9 else f"${value:.3f}"
+
+
 def _print_list() -> None:
     print(f"Supported Apify drop-in migrations (verified {PRICE_VERIFIED_DATE}, USD per 1k base results):\n")
     for source, spec in MIGRATION_MAP.items():
         p = spec["pricing"]
         cur = (
-            f"${p['currentFreePer1k']:.2f} Free / ${p['currentBusinessPer1k']:.2f} Bus"
+            f"{_money(p['currentFreePer1k'])} Free / {_money(p['currentBusinessPer1k'])} Bus"
             if p["currentFreePer1k"] is not None
             else "check Store"
         )
-        tgt = f"${p['targetFreePer1k']:.2f} Free / ${p['targetBusinessPer1k']:.2f} Bus"
+        tgt = f"{_money(p['targetFreePer1k'])} Free / {_money(p['targetBusinessPer1k'])} Bus"
         print(f"{spec['platform']:<16} {source} -> {spec['target']}")
         print(f"{'':<16} Current: {cur} | Drop-in: {tgt}")
+        for alt_id, alt in spec.get("alternatives", {}).items():
+            ap = alt["pricing"]
+            print(f"{'':<16} Also: --target {alt_id} ({_money(ap['targetFreePer1k'])} Free / {_money(ap['targetBusinessPer1k'])} Bus)")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -647,14 +808,23 @@ def main(argv: list[str] | None = None) -> int:
             "\n".join(
                 [
                     "Usage:",
-                    "  python3 migrate.py <current-actor-id> '<input-json>'",
+                    "  python3 migrate.py <current-actor-id> '<input-json>' [--target deepmine/<actor>]",
                     "  python3 migrate.py --list",
-                    "  python3 migrate.py --estimate <current-actor-id> <monthly-rows> [--plan free|business]",
-                    "  APIFY_TOKEN=... python3 migrate.py --run <current-actor-id> '<input-json>' [--max-charge 0.5]",
+                    "  python3 migrate.py --estimate <current-actor-id> <monthly-rows> [--plan free|business] [--target deepmine/<actor>]",
+                    "  APIFY_TOKEN=... python3 migrate.py --run <current-actor-id> '<input-json>' [--max-charge 0.5] [--target deepmine/<actor>]",
                 ]
             )
         )
         return 0
+
+    target: str | None = None
+    if "--target" in args:
+        idx = args.index("--target")
+        if idx + 1 >= len(args):
+            print("--target needs a deepmine Actor ID.", file=sys.stderr)
+            return 1
+        target = args[idx + 1]
+        args = args[:idx] + args[idx + 2 :]
 
     if args[0] == "--list":
         _print_list()
@@ -667,7 +837,12 @@ def main(argv: list[str] | None = None) -> int:
         actor_id = args[1]
         rows = float(args[2])
         plan = args[args.index("--plan") + 1] if "--plan" in args and args.index("--plan") + 1 < len(args) else "business"
-        print(json.dumps(estimate_savings(actor_id, int(rows) if rows.is_integer() else rows, plan), indent=2))
+        try:
+            est = estimate_savings(actor_id, int(rows) if rows.is_integer() else rows, plan, target=target)
+        except ValueError as err:
+            print(str(err), file=sys.stderr)
+            return 1
+        print(json.dumps(est, indent=2))
         return 0
 
     if args[0] == "--run":
@@ -684,13 +859,18 @@ def main(argv: list[str] | None = None) -> int:
         from apify_client import ApifyClient
 
         client = ApifyClient(token)
-        result = run_migrated(client, actor_id, json.loads(raw_json), max_total_charge_usd=charge)
+        result = run_migrated(client, actor_id, json.loads(raw_json), max_total_charge_usd=charge, target=target)
         print(f"{result['actorId']}: {result['status']}, {len(result['items'])} items")
         return 0
 
     actor_id = args[0]
     raw_json = args[1] if len(args) > 1 else "{}"
-    print(json.dumps(migrate_job(actor_id, json.loads(raw_json)), indent=2))
+    try:
+        job = migrate_job(actor_id, json.loads(raw_json), target=target)
+    except ValueError as err:
+        print(str(err), file=sys.stderr)
+        return 1
+    print(json.dumps(job, indent=2))
     return 0
 
 

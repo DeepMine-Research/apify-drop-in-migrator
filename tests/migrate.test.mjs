@@ -18,10 +18,10 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
-test('catalog covers all 26 Big 6 legacy Actors with verified Dec 11 2026 date', () => {
-  assert.equal(PRICE_VERIFIED_DATE, '2026-12-11');
-  assert.equal(Object.keys(MIGRATION_MAP).length, 26);
-  assert.equal(Object.keys(DROP_IN).length, 26);
+test('catalog covers all 36 legacy Actors with verified Dec 13 2026 date', () => {
+  assert.equal(PRICE_VERIFIED_DATE, '2026-12-13');
+  assert.equal(Object.keys(MIGRATION_MAP).length, 36);
+  assert.equal(Object.keys(DROP_IN).length, 36);
 
   for (const [source, spec] of Object.entries(MIGRATION_MAP)) {
     assert.ok(source.includes('/'), `${source} should use owner/name format`);
@@ -29,6 +29,12 @@ test('catalog covers all 26 Big 6 legacy Actors with verified Dec 11 2026 date',
     assert.ok(spec.pricing.targetFreePer1k > 0);
     assert.ok(spec.pricing.targetBusinessPer1k > 0);
     assert.ok(spec.pricing.targetBusinessPer1k <= spec.pricing.targetFreePer1k);
+    for (const [altId, alt] of Object.entries(spec.alternatives ?? {})) {
+      assert.ok(altId.startsWith('deepmine/'), `${altId} should target deepmine/*`);
+      assert.notEqual(altId, spec.target);
+      assert.ok(alt.pricing.targetFreePer1k > 0 && alt.pricing.targetBusinessPer1k > 0);
+      assert.ok(alt.pricing.targetBusinessPer1k <= alt.pricing.targetFreePer1k);
+    }
   }
 });
 
@@ -427,8 +433,88 @@ test('estimateSavings computes accurate Business and Free savings', () => {
 
   const jobs = estimateSavings('curious_coder/linkedin-jobs-scraper', 100_000, 'business');
   assert.equal(jobs.matched, true);
-  assert.equal(jobs.currentMonthlyUsd, null);
-  assert.equal(jobs.targetMonthlyUsd, 19);
+  assert.equal(jobs.currentMonthlyUsd, 100);
+  assert.equal(jobs.targetMonthlyUsd, 9.5);
+  assert.equal(jobs.monthlySavingsUsd, 90.5);
+
+  // Kai lists lower per job: the estimate must say so instead of claiming savings.
+  const kai = estimateSavings('kaix/linkedin-jobs-scraper', 100_000, 'business');
+  assert.equal(kai.currentMonthlyUsd, 5);
+  assert.equal(kai.targetMonthlyUsd, 9.5);
+  assert.ok(kai.monthlySavingsUsd < 0);
+  assert.ok(kai.savingsPct < 0);
+
+  const fbAlt = estimateSavings('apify/facebook-posts-scraper', 100_000, 'business', { target: 'deepmine/facebook-scraper' });
+  assert.equal(fbAlt.targetActorId, 'deepmine/facebook-scraper');
+  assert.equal(fbAlt.currentMonthlyUsd, 200);
+  assert.equal(fbAlt.targetMonthlyUsd, 69);
+});
+
+test('hot-swap mappings for Kai, API Dojo, Valig, Trudax and Automation Lab pass input through', () => {
+  const cases = [
+    ['kaix/google-maps-places-scraper', 'deepmine/google-maps-scraper', { query: 'dentist', location: 'Austin, TX', maxResults: 10, includeContacts: true }],
+    ['apidojo/tiktok-scraper', 'deepmine/tiktok-scraper', { keywords: ['street food'], maxItems: 20, sortType: 'RELEVANCE' }],
+    ['apidojo/tiktok-profile-scraper', 'deepmine/tiktok-scraper', { usernames: ['nasa'], maxPostsPerProfile: 10, until: '2026-12-01' }],
+    ['valig/linkedin-jobs-scraper', 'deepmine/linkedin-jobs-search', { keywords: 'data engineer', location: 'United States', limit: 50 }],
+    ['kaix/linkedin-jobs-scraper', 'deepmine/linkedin-jobs-search', { queries: ['data engineer'], maxJobs: 50, fetchDetails: true }],
+    ['automation-lab/reddit-scraper', 'deepmine/reddit-scraper', { urls: ['https://www.reddit.com/r/technology/'], timeFilter: 'week', maxPostsPerSource: 10 }],
+  ];
+  for (const [source, target, input] of cases) {
+    const job = migrateJob(source, input);
+    assert.equal(job.matched, true, source);
+    assert.equal(job.actorId, target, source);
+    assert.deepEqual(job.input, input, `${source} input should pass through unchanged`);
+    assert.equal(job.pricing.verifiedDate, '2026-12-13');
+  }
+
+  const reddit = migrateJob('trudax/reddit-scraper-lite', { searches: ['crm software'], maxItems: 20, sessionToken: 'secret' });
+  assert.deepEqual(reddit.input, { searches: ['crm software'], maxItems: 20 });
+  assert.equal(reddit.warnings.length, 1);
+  assert.match(reddit.warnings[0], /sessionToken/);
+
+  const yt = migrateJob('apidojo/youtube-scraper', {
+    startUrls: ['https://www.youtube.com/@TED', { url: 'https://www.youtube.com/watch?v=abc' }],
+    keywords: ['pixel art'],
+    maxItems: 40,
+  });
+  assert.equal(yt.actorId, 'deepmine/youtube-scraper');
+  assert.deepEqual(yt.input.startUrls, [{ url: 'https://www.youtube.com/@TED' }, { url: 'https://www.youtube.com/watch?v=abc' }]);
+  assert.deepEqual(yt.input.keywords, ['pixel art']);
+
+  const igDojo = migrateJob('apidojo/instagram-scraper', { startUrls: ['https://www.instagram.com/nasa/reels/'], maxItems: 20 });
+  assert.equal(igDojo.actorId, 'deepmine/instagram-reels-search');
+  assert.equal(igDojo.warnings.length, 1);
+  assert.ok(igDojo.pricing.targetFreePer1k > igDojo.pricing.currentFreePer1k, 'API Dojo lists lower; pricing must show it');
+});
+
+test('target option selects a listed alternative drop-in and rejects unknown ones', () => {
+  const search = migrateJob('clockworks/tiktok-scraper', { searchQueries: ['street food'], resultsPerPage: 20 }, { target: 'deepmine/tiktok-search-api' });
+  assert.equal(search.actorId, 'deepmine/tiktok-search-api');
+  assert.deepEqual(search.input, { searchQueries: ['street food'], resultsPerPage: 20 });
+  assert.equal(search.pricing.currentBusinessPer1k, 1.7);
+  assert.equal(search.pricing.targetBusinessPer1k, 0.17);
+  assert.deepEqual(search.alternatives, ['deepmine/tiktok-scraper']);
+
+  const fb = migrateJob('apify/facebook-posts-scraper', { startUrls: [{ url: 'https://www.facebook.com/nasa' }] }, { target: 'deepmine~facebook-scraper' });
+  assert.equal(fb.actorId, 'deepmine/facebook-scraper');
+  assert.equal(fb.input.apifyCompatible, true);
+
+  const reels = migrateJob('apify/instagram-reel-scraper', { username: ['nasa'], resultsLimit: 12 }, { target: 'deepmine/instagram-reels-search' });
+  assert.deepEqual(reels.input, { username: ['nasa'], resultsLimit: 12 });
+
+  const same = migrateJob('clockworks/tiktok-scraper', { hashtags: ['booktok'], resultsPerPage: 5 }, { target: 'deepmine/tiktok-scraper' });
+  assert.equal(same.actorId, 'deepmine/tiktok-scraper');
+  assert.equal(same.input.outputFormat, 'clockworks');
+
+  assert.throws(() => migrateJob('clockworks/tiktok-scraper', {}, { target: 'deepmine/nope' }), /not a listed drop-in/);
+  assert.throws(() => estimateSavings('compass/crawler-google-places', 10, 'business', { target: 'deepmine/tiktok-scraper' }), /not a listed drop-in/);
+
+  const cli = execFileSync(
+    process.execPath,
+    [path.join(REPO_ROOT, 'migrate.mjs'), 'apidojo/tiktok-scraper', '{"keywords":["podcast"]}', '--target', 'deepmine/tiktok-search-api'],
+    { encoding: 'utf8' },
+  );
+  assert.equal(JSON.parse(cli).actorId, 'deepmine/tiktok-search-api');
 });
 
 test('CLI outputs valid JSON for translation and savings estimate', () => {

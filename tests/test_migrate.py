@@ -14,15 +14,19 @@ import migrate  # noqa: E402
 
 class TestMigratePython(unittest.TestCase):
     def test_catalog_completeness(self):
-        self.assertEqual(migrate.PRICE_VERIFIED_DATE, "2026-12-11")
-        self.assertEqual(len(migrate.MIGRATION_MAP), 26)
-        self.assertEqual(len(migrate.DROP_IN), 26)
+        self.assertEqual(migrate.PRICE_VERIFIED_DATE, "2026-12-13")
+        self.assertEqual(len(migrate.MIGRATION_MAP), 36)
+        self.assertEqual(len(migrate.DROP_IN), 36)
         for source, spec in migrate.MIGRATION_MAP.items():
             self.assertIn("/", source)
             self.assertTrue(spec["target"].startswith("deepmine/"))
             self.assertGreater(spec["pricing"]["targetFreePer1k"], 0)
             self.assertGreater(spec["pricing"]["targetBusinessPer1k"], 0)
             self.assertLessEqual(spec["pricing"]["targetBusinessPer1k"], spec["pricing"]["targetFreePer1k"])
+            for alt_id, alt in spec.get("alternatives", {}).items():
+                self.assertTrue(alt_id.startswith("deepmine/"))
+                self.assertNotEqual(alt_id, spec["target"])
+                self.assertLessEqual(alt["pricing"]["targetBusinessPer1k"], alt["pricing"]["targetFreePer1k"])
 
     def test_normalize_actor_id(self):
         self.assertEqual(migrate.normalize_actor_id("compass~crawler-google-places"), "compass/crawler-google-places")
@@ -245,6 +249,63 @@ class TestMigratePython(unittest.TestCase):
         est_yt = migrate.estimate_savings("starvibe/youtube-video-transcript", 1_000_000, "business")
         self.assertEqual(est_yt["monthlySavingsUsd"], 4710.0)
 
+        jobs = migrate.estimate_savings("curious_coder/linkedin-jobs-scraper", 100_000, "business")
+        self.assertEqual(jobs["currentMonthlyUsd"], 100.0)
+        self.assertEqual(jobs["targetMonthlyUsd"], 9.5)
+
+        # Kai lists lower per job: the estimate must show a negative saving, not a fake one.
+        kai = migrate.estimate_savings("kaix/linkedin-jobs-scraper", 100_000, "business")
+        self.assertLess(kai["monthlySavingsUsd"], 0)
+        self.assertLess(kai["savingsPct"], 0)
+
+        fb_alt = migrate.estimate_savings(
+            "apify/facebook-posts-scraper", 100_000, "business", target="deepmine/facebook-scraper"
+        )
+        self.assertEqual(fb_alt["targetActorId"], "deepmine/facebook-scraper")
+        self.assertEqual(fb_alt["targetMonthlyUsd"], 69.0)
+
+    def test_hotswap_mappings_and_target_option(self):
+        passthrough = [
+            ("kaix/google-maps-places-scraper", "deepmine/google-maps-scraper", {"query": "dentist", "maxResults": 10}),
+            ("apidojo/tiktok-scraper", "deepmine/tiktok-scraper", {"keywords": ["street food"], "maxItems": 20}),
+            ("apidojo/tiktok-profile-scraper", "deepmine/tiktok-scraper", {"usernames": ["nasa"], "until": "2026-12-01"}),
+            ("valig/linkedin-jobs-scraper", "deepmine/linkedin-jobs-search", {"keywords": "data engineer", "limit": 50}),
+            ("kaix/linkedin-jobs-scraper", "deepmine/linkedin-jobs-search", {"queries": ["data engineer"], "maxJobs": 50}),
+            ("automation-lab/reddit-scraper", "deepmine/reddit-scraper", {"urls": ["https://www.reddit.com/r/technology/"]}),
+        ]
+        for source, target, payload in passthrough:
+            job = migrate.migrate_job(source, payload)
+            self.assertEqual(job["actorId"], target, source)
+            self.assertEqual(job["input"], payload, source)
+
+        reddit = migrate.migrate_job("trudax/reddit-scraper", {"searches": ["crm"], "sessionToken": "secret"})
+        self.assertEqual(reddit["input"], {"searches": ["crm"]})
+        self.assertIn("sessionToken", reddit["warnings"][0])
+
+        yt = migrate.migrate_job("apidojo/youtube-scraper", {"startUrls": ["https://www.youtube.com/@TED"], "maxItems": 5})
+        self.assertEqual(yt["input"]["startUrls"], [{"url": "https://www.youtube.com/@TED"}])
+
+        search = migrate.migrate_job(
+            "clockworks/tiktok-scraper", {"searchQueries": ["street food"]}, target="deepmine/tiktok-search-api"
+        )
+        self.assertEqual(search["actorId"], "deepmine/tiktok-search-api")
+        self.assertEqual(search["input"], {"searchQueries": ["street food"]})
+        self.assertEqual(search["alternatives"], ["deepmine/tiktok-scraper"])
+
+        fb = migrate.migrate_job("apify/facebook-posts-scraper", {"resultsLimit": 5}, target="deepmine/facebook-scraper")
+        self.assertTrue(fb["input"]["apifyCompatible"])
+
+        with self.assertRaises(ValueError):
+            migrate.migrate_job("clockworks/tiktok-scraper", {}, target="deepmine/nope")
+
+        cli = subprocess.run(
+            [sys.executable, str(REPO_ROOT / "migrate.py"), "clockworks/tiktok-scraper", "{}", "--target", "deepmine/nope"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(cli.returncode, 1)
+        self.assertIn("not a listed drop-in", cli.stderr)
+
     def test_cli_and_js_parity(self):
         cases = [
             ("apify/instagram-reel-scraper", {"username": ["natgeo"], "resultsLimit": 20, "includeDownloadedVideo": True}),
@@ -256,6 +317,9 @@ class TestMigratePython(unittest.TestCase):
             ("pintostudio/youtube-transcript-scraper", {"videoUrl": "https://www.youtube.com/watch?v=abc", "language": "en"}),
             ("harvestapi/linkedin-post-search", {"searchQueries": ["outbound"], "scrapeComments": True}),
             ("curious_coder/linkedin-jobs-scraper", {"urls": ["https://www.linkedin.com/jobs/search/?keywords=ai"], "count": 25}),
+            ("apidojo/youtube-scraper", {"startUrls": ["https://www.youtube.com/@TED"], "keywords": ["n8n"]}),
+            ("trudax/reddit-scraper-lite", {"searches": ["crm"], "sessionToken": "x"}),
+            ("kaix/linkedin-jobs-scraper", {"queries": ["ai"], "maxJobs": 5}),
         ]
         for actor_id, payload in cases:
             py_res = migrate.migrate_job(actor_id, payload)

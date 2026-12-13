@@ -1,6 +1,6 @@
-# YouTube: switch from streamers/youtube-scraper and streamers/youtube-comments-scraper to deepmine/youtube-scraper and deepmine/youtube-comments-scraper
+# YouTube: switch from Streamers or API Dojo to deepmine/youtube-scraper and deepmine/youtube-comments-scraper
 
-List prices on Apify Store, checked December 11, 2026 (UTC). Every row compares the same Apify plan on both sides. Prices are per 1,000 videos or comments. Neither deepmine Actor has a start fee.
+List prices on Apify Store, checked December 13, 2026 (UTC). Every row compares the same Apify plan on both sides. Prices are per 1,000 videos or comments. Neither deepmine Actor has a start fee.
 
 ## 1. Price, same plan to same plan
 
@@ -8,7 +8,7 @@ List prices on Apify Store, checked December 11, 2026 (UTC). Every row compares 
 
 | Plan | deepmine/youtube-scraper | streamers/youtube-scraper | Lower by |
 |---|---:|---:|---:|
-| Free | **$0.29** | $4.00 | 13.8x |
+| Free | **$0.25** | $4.00 | 16.0x |
 | Starter | **$0.25** | $3.00 | 12.0x |
 | Scale | **$0.22** | $2.60 | 11.8x |
 | Business | **$0.19** | $2.40 | 12.6x |
@@ -17,7 +17,7 @@ List prices on Apify Store, checked December 11, 2026 (UTC). Every row compares 
 
 | Plan | deepmine/youtube-scraper | streamers/youtube-scraper | Lower by |
 |---|---:|---:|---:|
-| Free | **$0.29** | $5.30 | 18.3x |
+| Free | **$0.25** | $5.30 | 21.2x |
 | Starter | **$0.25** | $4.00 | 16.0x |
 | Scale | **$0.22** | $3.40 | 15.5x |
 | Business | **$0.19** | $3.00 | 15.8x |
@@ -31,7 +31,16 @@ List prices on Apify Store, checked December 11, 2026 (UTC). Every row compares 
 | Scale | **$0.08** | $1.20 | 15.0x |
 | Business | **$0.06** | $0.90 | 15.0x |
 
-**At 1,000,000 videos a month on Business:** streamers $2,400 ($3,000 with the channel date filter), deepmine $190. **At 1,000,000 comments a month on Business:** streamers $900, deepmine $60.
+**Videos, against apidojo/youtube-scraper.** API Dojo has one flat price with no add-ons:
+
+| Plan | deepmine/youtube-scraper | apidojo/youtube-scraper | Lower by |
+|---|---:|---:|---:|
+| Free | **$0.25** | $0.50 | 2.0x |
+| Starter | **$0.25** | $0.495 | 2.0x |
+| Scale | **$0.22** | $0.49 | 2.2x |
+| Business | **$0.19** | $0.485 | 2.6x |
+
+**At 1,000,000 videos a month on Business:** API Dojo $485, streamers $2,400 ($3,000 with the channel date filter), deepmine $190. **At 1,000,000 comments a month on Business:** streamers $900, deepmine $60.
 
 ## 2. The one-line switch
 
@@ -48,7 +57,13 @@ List prices on Apify Store, checked December 11, 2026 (UTC). Every row compares 
 - **streamers/youtube-scraper:** all 29 of its input names are fields on the live deepmine form, including `searchQueries`, `startUrls`, `maxResults`, `maxResultsShorts`, `maxResultStreams`, `oldestPostDate`, `dateFilter`, `sortingOrder`, `sortVideosBy`, `lengthFilter`, the `isHD`, `is4K`, `hasSubtitles` style feature switches and the subtitle fields. `downloadSubtitles: true` from older saved inputs turns subtitles on as well.
 - **streamers/youtube-comments-scraper:** all 4 of its input names are fields on the live form: `startUrls`, `maxComments`, `sortCommentsBy`, `oldestCommentDate`. Its field names (`cid`, `comment`, `voteCount`, `replyToCid`, `hasCreatorHeart`) carry over in the rows.
 
-Pass your current input straight to the new Actor ID. That is the most direct route for YouTube.
+- **apidojo/youtube-scraper:** `youtubeHandles`, `keywords`, `startUrls`, `maxItems`, `includeShorts`, `uploadDate`, `duration`, `sort`, `features`, `gl` and `hl` are read. One difference: Apify's input form here expects `startUrls` as `{"url": "..."}` objects, so plain link strings are refused before the run starts. Wrap each link, or let the free [apify-drop-in-migrator](../README.md) do it:
+
+```bash
+node migrate.mjs apidojo/youtube-scraper '{"startUrls":["https://www.youtube.com/@TED"],"keywords":["pixel art"],"maxItems":40}'
+```
+
+Pass your current Streamers input straight to the new Actor ID. That is the most direct route for YouTube.
 
 Prefer a translator? The free [apify-drop-in-migrator](../README.md) prints the new Actor ID, the input and the REST call, and turns `downloadSubtitles: true` into `subtitlesMode: ALWAYS_SUBTITLES`:
 

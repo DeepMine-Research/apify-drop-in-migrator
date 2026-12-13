@@ -1,6 +1,6 @@
 # Meta Ads: switch from apify/facebook-ads-scraper or curious_coder/facebook-ads-library-scraper to deepmine/meta-ad-library
 
-List prices on Apify Store, checked December 11, 2026 (UTC). Every row compares the same Apify plan on both sides. Prices are per 1,000 ads. deepmine/meta-ad-library has no start fee. Curious Coder adds a start fee of $0.00005 per GB of run memory; it is left out below.
+List prices on Apify Store, checked December 13, 2026 (UTC). Every row compares the same Apify plan on both sides. Prices are per 1,000 ads. deepmine/meta-ad-library has no start fee. Curious Coder adds a start fee of $0.00005 per GB of run memory; it is left out below.
 
 ## 1. Price, same plan to same plan
 
@@ -8,7 +8,7 @@ List prices on Apify Store, checked December 11, 2026 (UTC). Every row compares 
 
 | Plan | deepmine/meta-ad-library | apify/facebook-ads-scraper | Lower by |
 |---|---:|---:|---:|
-| Free | **$0.14** | $5.80 | 41.4x |
+| Free | **$0.13** | $5.80 | 44.6x |
 | Starter | **$0.13** | $5.00 | 38.5x |
 | Scale | **$0.11** | $4.20 | 38.2x |
 | Business | **$0.10** | $3.40 | 34.0x |
@@ -17,7 +17,7 @@ List prices on Apify Store, checked December 11, 2026 (UTC). Every row compares 
 
 | Plan | deepmine/meta-ad-library | curious_coder/facebook-ads-library-scraper | Lower by |
 |---|---:|---:|---:|
-| Free | **$0.14** | $0.75 | 5.4x |
+| Free | **$0.13** | $0.75 | 5.8x |
 | Starter | **$0.13** | $0.75 | 5.8x |
 | Scale | **$0.11** | $0.75 | 6.8x |
 | Business | **$0.10** | $0.75 | 7.5x |
@@ -42,6 +42,8 @@ Keep your input JSON. The live code reads both Actors' input names:
 
 - **From apify/facebook-ads-scraper:** `startUrls`, `resultsLimit`, `activeStatus`, `isDetailsPerAd`, `includeAboutPage`, `onlyTotal`, `onlyAdsNewerThan`, `onlyAdsOlderThan`, `sorting`, `enrichWithEcommerceData`. All 10 of its input names.
 - **From curious_coder/facebook-ads-library-scraper:** `urls`, `count`, `limitPerSource`, `scrapeAdDetails`, `scrapePageAds.activeStatus`, `scrapePageAds.countryCode`, `scrapePageAds.period`, `scrapePageAds.sortBy`, `proxy`, `runTag`. All 10 of its input names.
+
+Saved inputs from Automation Lab, JMLP, Igolaizola and Memo23 Ad Library Actors also run unchanged after the Actor ID swap. A run-total limit from another tool (`count`, `maxItems`, `maxResults`, `maxAds`) is split across your searches, so a switched run never delivers or charges for more ads than you asked for.
 
 Ad Library search links, Facebook page links and Instagram profile links all work as start URLs. The free [apify-drop-in-migrator](../README.md) prints the translated input if you prefer the new names:
 
