@@ -13,6 +13,8 @@ Switch your Instagram, Google Maps, TikTok, Facebook, Meta Ad Library, YouTube, 
 
 ---
 
+> **Running 100k+ rows a month?** Email [enterprise@preternix.com](mailto:enterprise@preternix.com) for a free 1,000-row side-by-side test and a Business plan cost projection.
+
 ## Verified Side-by-Side Pricing (December 13, 2026)
 
 All prices below are public Apify Store list prices per **1,000 results** verified on **December 13, 2026** (base result rate; compared Actor add-on fees are noted where applicable). Every Preternix (`deepmine/*`) Actor has a **$0 start fee**, and Platinum/Diamond Apify plans pay the Business rate. Rows marked "alternative" are a second drop-in that reads the same input: pick it with `--target`. Where another Actor lists lower, the table says so. Always verify live Store pricing before switching.
@@ -24,7 +26,7 @@ All prices below are public Apify Store list prices per **1,000 results** verifi
 | **Instagram** | `apify/instagram-profile-scraper` | [`deepmine/instagram-profile-scraper`](https://apify.com/deepmine/instagram-profile-scraper) | $2.60 / $1.60 (+about add-on) | **$0.59 / $0.45** | **71.9%** |
 | **Instagram** | `apify/instagram-reel-scraper` | [`deepmine/instagram-reels-scraper`](https://apify.com/deepmine/instagram-reels-scraper) | $2.60 / $1.00 (+$0.001 start, +shares, +transcripts) | **$0.69 / $0.39** | **61.0%** |
 | **Instagram** | `apify/instagram-reel-scraper` (alternative) | [`deepmine/instagram-reels-search`](https://apify.com/deepmine/instagram-reels-search) | $2.60 / $1.00 (+$0.001 start, +shares, +transcripts) | **$0.65 / $0.49** | **51.0%** |
-| **Instagram** | `apify/instagram-search-scraper` | [`deepmine/instagram-search-scraper`](https://apify.com/deepmine/instagram-search-scraper) | $2.70 / $1.50 | **$0.59 / $0.35** | **76.7%** |
+| **Instagram** | `apify/instagram-search-scraper` | [`deepmine/instagram-scraper`](https://apify.com/deepmine/instagram-scraper) | $2.70 / $1.50 | **$0.14 / $0.09** | **94.0%** |
 | **Instagram** | `apify/instagram-hashtag-scraper` | [`deepmine/instagram-hashtag-scraper`](https://apify.com/deepmine/instagram-hashtag-scraper) | $2.60 / $1.90 | **$0.49 / $0.29** | **84.7%** |
 | **Instagram** | `apify/instagram-comment-scraper` | [`deepmine/instagram-comments-scraper`](https://apify.com/deepmine/instagram-comments-scraper) | $2.60 / $1.90 | **$0.25 / $0.15** | **92.1%** |
 | **Instagram** | `steadyfetch/instagram-reel-transcript-scraper` | [`deepmine/instagram-reel-transcript-scraper`](https://apify.com/deepmine/instagram-reel-transcript-scraper) | $15.00 / $10.00 (+$5 per 1,000 long-video minutes) | **$0.49 / $0.29** | **97.1%** |
@@ -211,7 +213,7 @@ Five more workflows live in **[apify-n8n-templates](https://github.com/DeepMine-
 
 Running high-volume agency pipelines, SaaS integrations, or 100k to 15M+ rows per month?
 
-[Open a Volume Migration request](./.github/ISSUE_TEMPLATE/volume-migration.md) with your current Actor ID, monthly row count, and sanitized input sample. We will send you:
+Email [enterprise@preternix.com](mailto:enterprise@preternix.com) or [open a Volume Migration request](./.github/ISSUE_TEMPLATE/volume-migration.md) with your current Actor ID, monthly row count, and sanitized input sample. We will send you:
 
 1. A free **1,000-row side-by-side output diff** comparing your current Actor against the Preternix drop-in.
 2. Exact 1-line swap configs for Node.js, Python, REST, or n8n.

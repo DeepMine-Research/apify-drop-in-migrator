@@ -97,8 +97,9 @@ test('Instagram Profile, Search, Scraper, Hashtag, Comments, and Reel Transcript
     searchLimit: 30,
     enhanceUserSearchWithFacebookPage: true,
   });
-  assert.equal(search.actorId, 'deepmine/instagram-search-scraper');
-  assert.equal(search.input.enhancedDetails, true);
+  assert.equal(search.actorId, 'deepmine/instagram-scraper');
+  assert.equal(search.input.resultsType, 'details');
+  assert.equal(search.input.searchType, 'user');
   assert.equal('enhanceUserSearchWithFacebookPage' in search.input, false);
 
   const general = migrateJob('apify/instagram-scraper', {
@@ -434,15 +435,15 @@ test('estimateSavings computes accurate Business and Free savings', () => {
   const jobs = estimateSavings('curious_coder/linkedin-jobs-scraper', 100_000, 'business');
   assert.equal(jobs.matched, true);
   assert.equal(jobs.currentMonthlyUsd, 100);
-  assert.equal(jobs.targetMonthlyUsd, 9.5);
-  assert.equal(jobs.monthlySavingsUsd, 90.5);
+  assert.equal(jobs.targetMonthlyUsd, 4.9);
+  assert.equal(jobs.monthlySavingsUsd, 95.1);
 
-  // Kai lists lower per job: the estimate must say so instead of claiming savings.
+  // Kai's base rate is within a cent of ours: the estimate must show the small real gap, never a big one.
   const kai = estimateSavings('kaix/linkedin-jobs-scraper', 100_000, 'business');
   assert.equal(kai.currentMonthlyUsd, 5);
-  assert.equal(kai.targetMonthlyUsd, 9.5);
-  assert.ok(kai.monthlySavingsUsd < 0);
-  assert.ok(kai.savingsPct < 0);
+  assert.equal(kai.targetMonthlyUsd, 4.9);
+  assert.ok(kai.monthlySavingsUsd > 0 && kai.monthlySavingsUsd < 0.2);
+  assert.ok(kai.savingsPct > 0 && kai.savingsPct < 3);
 
   const fbAlt = estimateSavings('apify/facebook-posts-scraper', 100_000, 'business', { target: 'deepmine/facebook-scraper' });
   assert.equal(fbAlt.targetActorId, 'deepmine/facebook-scraper');

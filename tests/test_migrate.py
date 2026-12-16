@@ -251,12 +251,13 @@ class TestMigratePython(unittest.TestCase):
 
         jobs = migrate.estimate_savings("curious_coder/linkedin-jobs-scraper", 100_000, "business")
         self.assertEqual(jobs["currentMonthlyUsd"], 100.0)
-        self.assertEqual(jobs["targetMonthlyUsd"], 9.5)
+        self.assertEqual(jobs["targetMonthlyUsd"], 4.9)
 
-        # Kai lists lower per job: the estimate must show a negative saving, not a fake one.
+        # Kai's base rate is within a cent of ours: the estimate must show the small real gap, never a big one.
         kai = migrate.estimate_savings("kaix/linkedin-jobs-scraper", 100_000, "business")
-        self.assertLess(kai["monthlySavingsUsd"], 0)
-        self.assertLess(kai["savingsPct"], 0)
+        self.assertGreater(kai["monthlySavingsUsd"], 0)
+        self.assertLess(kai["monthlySavingsUsd"], 0.2)
+        self.assertLess(kai["savingsPct"], 3)
 
         fb_alt = migrate.estimate_savings(
             "apify/facebook-posts-scraper", 100_000, "business", target="deepmine/facebook-scraper"
