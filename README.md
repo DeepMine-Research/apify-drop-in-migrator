@@ -232,7 +232,7 @@ tiktok_run = client.actor(migrated["actorId"]).call(
     run_input=migrated["input"],
     max_total_charge_usd=Decimal("0.5"),
 )
-items = client.dataset(tiktok_run["defaultDatasetId"]).list_items().items
+items = client.dataset(tiktok_run.default_dataset_id).list_items().items
 print(f"{migrated['actorId']}: {len(items)} items")
 ```
 
