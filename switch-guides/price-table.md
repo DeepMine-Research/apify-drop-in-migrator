@@ -11,16 +11,16 @@ Start fees are left out of every number. deepmine Actors have no start fee. Plat
 | Maps | place + details + contacts + 1 filter | deepmine/google-maps-scraper: $0.07 / $0.07 / $0.06 / $0.05 | compass/crawler-google-places: $9.00 / $8.00 / $5.75 / $4.125 | 128.6x / 114.3x / 95.8x / 82.5x |
 | Meta | ad | deepmine/meta-ad-library: $0.13 / $0.13 / $0.11 / $0.10 | apify/facebook-ads-scraper: $5.80 / $5.00 / $4.20 / $3.40 | 44.6x / 38.5x / 38.2x / 34.0x |
 | Meta | ad | deepmine/meta-ad-library: $0.13 / $0.13 / $0.11 / $0.10 | curious_coder/facebook-ads-library-scraper: $0.75 / $0.75 / $0.75 / $0.75 | 5.8x / 5.8x / 6.8x / 7.5x |
-| Jobs | job with full details | deepmine/linkedin-jobs-search: $0.10 / $0.10 / $0.097 / $0.095 | curious_coder/linkedin-jobs-scraper: $2.00 / $1.00 / $1.00 / $1.00 | 20.0x / 10.0x / 10.3x / 10.5x |
-| Jobs | job with full details | deepmine/linkedin-jobs-search: $0.10 / $0.10 / $0.097 / $0.095 | valig/linkedin-jobs-scraper: $0.40 / $0.36 / $0.32 / $0.28 | 4.0x / 3.6x / 3.3x / 2.9x |
-| Jobs | job with full details | deepmine/linkedin-jobs-search: $0.10 / $0.10 / $0.097 / $0.095 | kaix/linkedin-jobs-scraper: $0.07 / $0.07 / $0.06 / $0.06 | none, other 30% lower / none, other 30% lower / none, other 38% lower / none, other 37% lower |
+| Jobs | job with full details | deepmine/linkedin-jobs-search: $0.06 / $0.055 / $0.052 / $0.049 | curious_coder/linkedin-jobs-scraper: $2.00 / $1.00 / $1.00 / $1.00 | 33.3x / 18.2x / 19.2x / 20.4x |
+| Jobs | job with full details | deepmine/linkedin-jobs-search: $0.06 / $0.055 / $0.052 / $0.049 | valig/linkedin-jobs-scraper: $0.40 / $0.36 / $0.32 / $0.28 | 6.7x / 6.5x / 6.2x / 5.7x |
+| Jobs | job with full details | deepmine/linkedin-jobs-search: $0.06 / $0.055 / $0.052 / $0.049 | kaix/linkedin-jobs-scraper: $0.07 / $0.07 / $0.06 / $0.06 | 1.2x / 1.3x / 1.2x / 1.2x |
 | Jobs | Indeed job | deepmine/indeed-jobs: $0.042 / $0.042 / $0.037 / $0.032 | valig/indeed-jobs-scraper: $0.10 / $0.09 / $0.08 / $0.07 | 2.4x / 2.1x / 2.2x / 2.2x |
 | Jobs | Indeed job | deepmine/indeed-jobs: $0.042 / $0.042 / $0.037 / $0.032 | misceres/indeed-scraper: $6.00 / $5.00 / $4.00 / $3.00 | 142.9x / 119.0x / 108.1x / 93.8x |
 | Tiktok | video | deepmine/tiktok-scraper: $0.25 / $0.25 / $0.22 / $0.19 | clockworks/tiktok-scraper: $3.70 / $3.00 / $2.30 / $1.70 | 14.8x / 12.0x / 10.5x / 8.9x |
 | Tiktok | video + date filter | deepmine/tiktok-scraper: $0.25 / $0.25 / $0.22 / $0.19 | clockworks/tiktok-scraper: $5.00 / $4.00 / $3.10 / $2.30 | 20.0x / 16.0x / 14.1x / 12.1x |
 | Tiktok | search video | deepmine/tiktok-search-api: $0.24 / $0.24 / $0.21 / $0.17 | clockworks/tiktok-scraper: $3.70 / $3.00 / $2.30 / $1.70 | 15.4x / 12.5x / 11.0x / 10.0x |
 | Tiktok | search video + sorting | deepmine/tiktok-search-api: $0.24 / $0.24 / $0.21 / $0.17 | clockworks/tiktok-scraper: $5.00 / $4.00 / $3.10 / $2.30 | 20.8x / 16.7x / 14.8x / 13.5x |
-| Instagram | result | deepmine/instagram-scraper: $1.15 / $0.99 / $0.85 / $0.69 | apify/instagram-scraper: $2.70 / $2.30 / $1.90 / $1.50 | 2.3x / 2.3x / 2.2x / 2.2x |
+| Instagram | result | deepmine/instagram-scraper: $0.14 / $0.12 / $0.10 / $0.09 | apify/instagram-scraper: $2.70 / $2.30 / $1.90 / $1.50 | 19.3x / 19.2x / 19.0x / 16.7x |
 | Instagram | profile | deepmine/instagram-profile-scraper: $0.59 / $0.59 / $0.52 / $0.45 | apify/instagram-profile-scraper: $2.60 / $2.30 / $2.00 / $1.60 | 4.4x / 3.9x / 3.8x / 3.6x |
 | Reddit | post | deepmine/reddit-scraper: $0.07 / $0.07 / $0.06 / $0.05 | automation-lab/reddit-scraper: $1.15 / $1.00 / $0.78 / $0.60 | 16.4x / 14.3x / 13.0x / 12.0x |
 | Reddit | comment | deepmine/reddit-scraper: $0.07 / $0.07 / $0.06 / $0.05 | automation-lab/reddit-scraper: $0.75 / $0.65 / $0.51 / $0.39 | 10.7x / 9.3x / 8.5x / 7.8x |
@@ -88,7 +88,7 @@ Each price is the sum of the events that Actor charges for one result of that ki
 - apify/facebook-posts-scraper (post): post. deepmine side: apify-default-dataset-item.
 - apify/instagram-reel-scraper (reel): reel. deepmine side: apify-default-dataset-item.
 
-Event names are the ones each Actor lists on its Pricing tab. `apify-default-dataset-item` is the standard per-result event. deepmine/linkedin-jobs-search includes full job details in the job price; the only add-on there is optional company details ($0.05 per 1,000 jobs).
+Event names are the ones each Actor lists on its Pricing tab. `apify-default-dataset-item` is the standard per-result event. deepmine/linkedin-jobs-search includes full job details and company details in the job price, with no add-ons.
 
 ---
 

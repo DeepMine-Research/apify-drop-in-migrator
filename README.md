@@ -19,7 +19,7 @@ All prices below are public Apify Store list prices per **1,000 results** verifi
 
 | Platform | Legacy Apify Actor | Preternix Drop-In (`deepmine/*`) | Legacy Price / 1k (Free / Business) | Preternix Price / 1k (Free / Business) | Base Savings (Business) |
 |---|---|---|---:|---:|---:|
-| **Instagram** | `apify/instagram-scraper` | [`deepmine/instagram-scraper`](https://apify.com/deepmine/instagram-scraper) | $2.70 / $1.50 | **$1.15 / $0.69** | **54.0%** |
+| **Instagram** | `apify/instagram-scraper` | [`deepmine/instagram-scraper`](https://apify.com/deepmine/instagram-scraper) | $2.70 / $1.50 | **$0.14 / $0.09** | **94.0%** |
 | **Instagram** | `apify/instagram-scraper` (alternative) | [`deepmine/instagram-reels-search`](https://apify.com/deepmine/instagram-reels-search) | $2.70 / $1.50 | **$0.65 / $0.49** | **67.3%** |
 | **Instagram** | `apify/instagram-profile-scraper` | [`deepmine/instagram-profile-scraper`](https://apify.com/deepmine/instagram-profile-scraper) | $2.60 / $1.60 (+about add-on) | **$0.59 / $0.45** | **71.9%** |
 | **Instagram** | `apify/instagram-reel-scraper` | [`deepmine/instagram-reels-scraper`](https://apify.com/deepmine/instagram-reels-scraper) | $2.60 / $1.00 (+$0.001 start, +shares, +transcripts) | **$0.69 / $0.39** | **61.0%** |
@@ -27,7 +27,7 @@ All prices below are public Apify Store list prices per **1,000 results** verifi
 | **Instagram** | `apify/instagram-search-scraper` | [`deepmine/instagram-search-scraper`](https://apify.com/deepmine/instagram-search-scraper) | $2.70 / $1.50 | **$0.59 / $0.35** | **76.7%** |
 | **Instagram** | `apify/instagram-hashtag-scraper` | [`deepmine/instagram-hashtag-scraper`](https://apify.com/deepmine/instagram-hashtag-scraper) | $2.60 / $1.90 | **$0.49 / $0.29** | **84.7%** |
 | **Instagram** | `apify/instagram-comment-scraper` | [`deepmine/instagram-comments-scraper`](https://apify.com/deepmine/instagram-comments-scraper) | $2.60 / $1.90 | **$0.25 / $0.15** | **92.1%** |
-| **Instagram** | `steadyfetch/instagram-reel-transcript-scraper` | [`deepmine/instagram-reel-transcript-scraper`](https://apify.com/deepmine/instagram-reel-transcript-scraper) | $15.00 / $10.00 (+$5 per 1,000 long-video minutes) | **$0.75 / $0.50** | **95.0%** |
+| **Instagram** | `steadyfetch/instagram-reel-transcript-scraper` | [`deepmine/instagram-reel-transcript-scraper`](https://apify.com/deepmine/instagram-reel-transcript-scraper) | $15.00 / $10.00 (+$5 per 1,000 long-video minutes) | **$0.49 / $0.29** | **97.1%** |
 | **Instagram** | `apidojo/instagram-scraper` | [`deepmine/instagram-reels-search`](https://apify.com/deepmine/instagram-reels-search) | $0.50 / $0.47 | **$0.65 / $0.49** | none: lists lower |
 | **Google Maps** | `compass/crawler-google-places` | [`deepmine/google-maps-scraper`](https://apify.com/deepmine/google-maps-scraper) | $4.00 / $1.50 base (up to $9.00 / $4.13 w/ add-ons) | **$0.07 / $0.05** all-in | **96.7%** |
 | **Google Maps** | `lukaskrivka/google-maps-with-contact-details` | [`deepmine/google-maps-scraper`](https://apify.com/deepmine/google-maps-scraper) | $5.00 / $2.10 base (+details/filters) | **$0.07 / $0.05** all-in | **97.6%** |
@@ -53,10 +53,10 @@ All prices below are public Apify Store list prices per **1,000 results** verifi
 | **LinkedIn** | `harvestapi/linkedin-post-search` | [`deepmine/linkedin-post-search`](https://apify.com/deepmine/linkedin-post-search) | $2.00 / $1.50 (+$2 to $4 author add-ons) | **$0.59 / $0.29** | **80.7%** |
 | **LinkedIn** | `apimaestro/linkedin-posts-search-scraper-no-cookies` | [`deepmine/linkedin-post-search`](https://apify.com/deepmine/linkedin-post-search) | $5.00 flat | **$0.59 / $0.29** | **94.2%** |
 | **LinkedIn** | `harvestapi/linkedin-profile-scraper` | [`deepmine/linkedin-profile-scraper`](https://apify.com/deepmine/linkedin-profile-scraper) | $4.00 / $3.20 | **$1.49 / $0.99** | **69.1%** |
-| **LinkedIn** | `curious_coder/linkedin-jobs-scraper` | [`deepmine/linkedin-jobs-search`](https://apify.com/deepmine/linkedin-jobs-search) | $2.00 / $1.00 (+start) | **$0.10 / $0.095** with full details | **90.5%** |
-| **LinkedIn** | `bebity/linkedin-jobs-scraper` | [`deepmine/linkedin-jobs-search`](https://apify.com/deepmine/linkedin-jobs-search) | $1.50 / $1.00 (+start, +company add-ons) | **$0.10 / $0.095** with full details | **90.5%** |
-| **LinkedIn** | `valig/linkedin-jobs-scraper` | [`deepmine/linkedin-jobs-search`](https://apify.com/deepmine/linkedin-jobs-search) | $0.40 / $0.28 (+start) | **$0.10 / $0.095** with full details | **66.1%** |
-| **LinkedIn** | `kaix/linkedin-jobs-scraper` | [`deepmine/linkedin-jobs-search`](https://apify.com/deepmine/linkedin-jobs-search) | $0.06 / $0.05 (+$0.01 details, +start) | **$0.10 / $0.095** with full details | none: lists lower |
+| **LinkedIn** | `curious_coder/linkedin-jobs-scraper` | [`deepmine/linkedin-jobs-search`](https://apify.com/deepmine/linkedin-jobs-search) | $2.00 / $1.00 (+start) | **$0.06 / $0.049** with full details | **95.1%** |
+| **LinkedIn** | `bebity/linkedin-jobs-scraper` | [`deepmine/linkedin-jobs-search`](https://apify.com/deepmine/linkedin-jobs-search) | $1.50 / $1.00 (+start, +company add-ons) | **$0.06 / $0.049** with full details | **95.1%** |
+| **LinkedIn** | `valig/linkedin-jobs-scraper` | [`deepmine/linkedin-jobs-search`](https://apify.com/deepmine/linkedin-jobs-search) | $0.40 / $0.28 (+start) | **$0.06 / $0.049** with full details | **82.5%** |
+| **LinkedIn** | `kaix/linkedin-jobs-scraper` | [`deepmine/linkedin-jobs-search`](https://apify.com/deepmine/linkedin-jobs-search) | $0.06 / $0.05 (+$0.01 details, +start) | **$0.06 / $0.049** with full details | 2.0% |
 | **Reddit** | `trudax/reddit-scraper-lite` | [`deepmine/reddit-scraper`](https://apify.com/deepmine/reddit-scraper) | $1.80 / $1.00 (+platform usage) | **$0.07 / $0.05** | **95.0%** |
 | **Reddit** | `trudax/reddit-scraper` | [`deepmine/reddit-scraper`](https://apify.com/deepmine/reddit-scraper) | $0.10 flat (+start, +platform usage; deprecated) | **$0.07 / $0.05** | **50.0%** |
 | **Reddit** | `automation-lab/reddit-scraper` | [`deepmine/reddit-scraper`](https://apify.com/deepmine/reddit-scraper) | $1.15 / $0.60 per post (+$0.003 start) | **$0.07 / $0.05** | **91.7%** |

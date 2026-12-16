@@ -10,34 +10,34 @@ Both deepmine Actors read public job listings. No LinkedIn or Indeed account, co
 
 | Plan | deepmine/linkedin-jobs-search | curious_coder/linkedin-jobs-scraper | Lower by |
 |---|---:|---:|---:|
-| Free | **$0.10** | $2.00 | 20.0x |
-| Starter | **$0.10** | $1.00 | 10.0x |
-| Scale | **$0.097** | $1.00 | 10.3x |
-| Business | **$0.095** | $1.00 | 10.5x |
+| Free | **$0.06** | $2.00 | 33.3x |
+| Starter | **$0.055** | $1.00 | 18.2x |
+| Scale | **$0.052** | $1.00 | 19.2x |
+| Business | **$0.049** | $1.00 | 20.4x |
 
-Curious Coder's result also carries company details. With deepmine company details turned on as well (another $0.05 per 1,000), deepmine is $0.15 / $0.15 / $0.147 / $0.145, still 13.3x / 6.7x / 6.8x / 6.9x lower than Curious Coder's $2.00 / $1.00 / $1.00 / $1.00.
+Curious Coder's result also carries company details. Deepmine company details are included in the same job price, so the gap above holds with them turned on.
 
 **LinkedIn, against valig/linkedin-jobs-scraper:**
 
 | Plan | deepmine/linkedin-jobs-search | valig/linkedin-jobs-scraper | Lower by |
 |---|---:|---:|---:|
-| Free | **$0.10** | $0.40 | 4.0x |
-| Starter | **$0.10** | $0.36 | 3.6x |
-| Scale | **$0.097** | $0.32 | 3.3x |
-| Business | **$0.095** | $0.28 | 2.9x |
+| Free | **$0.06** | $0.40 | 6.7x |
+| Starter | **$0.055** | $0.36 | 6.5x |
+| Scale | **$0.052** | $0.32 | 6.2x |
+| Business | **$0.049** | $0.28 | 5.7x |
 
-valig also charges a start fee of $0.001 / $0.0009 / $0.0008 / $0.0007 per GB of run memory, and its runs default to 1 GB. On small scheduled runs that fee shows: a 20-job run on Starter costs $0.0081 there and $0.002 here, with details.
+valig also charges a start fee of $0.001 / $0.0009 / $0.0008 / $0.0007 per GB of run memory, and its runs default to 1 GB. On small scheduled runs that fee shows: a 20-job run on Starter costs $0.0081 there and $0.0011 here, with details.
 
-**LinkedIn, against kaix/linkedin-jobs-scraper (job plus Kai's $0.01 job-detail add-on).** Honest read: Kai lists lower per job.
+**LinkedIn, against kaix/linkedin-jobs-scraper (job plus Kai's $0.01 job-detail add-on).** Deepmine now lists lower per job on every plan.
 
 | Plan | deepmine/linkedin-jobs-search | kaix/linkedin-jobs-scraper | Lower by |
 |---|---:|---:|---:|
-| Free | **$0.10** | $0.07 | none, other 30% lower |
-| Starter | **$0.10** | $0.07 | none, other 30% lower |
-| Scale | **$0.097** | $0.06 | none, other 38% lower |
-| Business | **$0.095** | $0.06 | none, other 37% lower |
+| Free | **$0.06** | $0.07 | 1.2x |
+| Starter | **$0.055** | $0.07 | 1.3x |
+| Scale | **$0.052** | $0.06 | 1.2x |
+| Business | **$0.049** | $0.06 | 1.2x |
 
-Kai also charges $0.01 per 1,000 similar jobs and a start fee of $0.00005 per GB of run memory. Switch from Kai for the filters, multi-search runs and only-new runs below, not for price.
+Kai also charges $0.01 per 1,000 similar jobs and a start fee of $0.00005 per GB of run memory. Deepmine has no start fee, and adds the filters, multi-search runs and only-new runs below.
 
 **Indeed, against valig/indeed-jobs-scraper (plus its start fee, as above):**
 

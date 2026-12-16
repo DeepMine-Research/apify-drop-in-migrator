@@ -8,12 +8,12 @@ List prices on Apify Store, checked December 13, 2026 (UTC). Every row compares 
 
 | Plan | deepmine/instagram-scraper | apify/instagram-scraper | Lower by |
 |---|---:|---:|---:|
-| Free | **$1.15** | $2.70 | 2.3x |
-| Starter | **$0.99** | $2.30 | 2.3x |
-| Scale | **$0.85** | $1.90 | 2.2x |
-| Business | **$0.69** | $1.50 | 2.2x |
+| Free | **$0.14** | $2.70 | 19.3x |
+| Starter | **$0.12** | $2.30 | 19.2x |
+| Scale | **$0.10** | $1.90 | 19.0x |
+| Business | **$0.09** | $1.50 | 16.7x |
 
-Profile **Details** rows (Content to scrape = Details) add deepmine's "Profile details" event, $0.30 per 1,000 on every plan. A Details row then costs $1.45 / $1.29 / $1.15 / $0.99, still 1.9x / 1.8x / 1.7x / 1.5x lower than Apify's $2.70 / $2.30 / $1.90 / $1.50.
+Profile **Details** rows (Content to scrape = Details) cost the same flat rate as every other row. There is no add-on event, so a Details row is $0.14 / $0.12 / $0.10 / $0.09 against Apify's $2.70 / $2.30 / $1.90 / $1.50.
 
 **deepmine/instagram-profile-scraper against apify/instagram-profile-scraper (per profile):**
 
