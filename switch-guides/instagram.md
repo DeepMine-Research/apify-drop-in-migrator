@@ -18,7 +18,7 @@ At 1,000,000 posts a month on Business, that is $1,500 against **$80**. You pay 
 
 Your Apify account and token stay the same. The input below works on both Actors. The spend cap stops our run at $0.10.
 
-**Python** (`pip install "apify-client>=3"`)
+**Python** (`pip install "apify-client>=2.5"`)
 
 ```python
 import os
@@ -40,7 +40,9 @@ run_input = {
     "onlyPostsNewerThan": "30 days"
 }
 run = client.actor(ACTOR).call(run_input=run_input, max_total_charge_usd=Decimal("0.10"))
-for item in client.dataset(run.default_dataset_id).iterate_items():
+if not isinstance(run, dict):  # apify-client 3 returns an object
+    run = {"defaultDatasetId": run.default_dataset_id}
+for item in client.dataset(run["defaultDatasetId"]).iterate_items():
     print(item)
 ```
 

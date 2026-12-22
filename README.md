@@ -24,7 +24,7 @@ Each snippet runs it by its permanent Actor ID, `tCSAxbHnQ5BBxJOFK`, which stays
 
 Copy your `APIFY_TOKEN` from the [Apify integrations settings](https://console.apify.com/settings/integrations) first.
 
-**Python** (`pip install "apify-client>=3"`)
+**Python** (`pip install "apify-client>=2.5"`)
 
 ```python
 import os
@@ -41,7 +41,9 @@ run = client.actor("tCSAxbHnQ5BBxJOFK").call(  # Google Maps Scraper
     },
     max_total_charge_usd=Decimal("0.05"),
 )
-for item in client.dataset(run.default_dataset_id).iterate_items():
+if not isinstance(run, dict):  # apify-client 3 returns an object
+    run = {"defaultDatasetId": run.default_dataset_id}
+for item in client.dataset(run["defaultDatasetId"]).iterate_items():
     print(item)
 ```
 
@@ -204,7 +206,7 @@ console.log(`${migrated.actorId}: ${items.length} items`);
 ### 3. Python 1-Line Swap
 
 ```bash
-pip install "apify-client>=3"
+pip install "apify-client>=2.5"
 ```
 
 ```python
@@ -232,7 +234,9 @@ tiktok_run = client.actor(migrated["actorId"]).call(
     run_input=migrated["input"],
     max_total_charge_usd=Decimal("0.5"),
 )
-items = client.dataset(tiktok_run.default_dataset_id).list_items().items
+if not isinstance(tiktok_run, dict):  # apify-client 3 returns an object
+    tiktok_run = {"defaultDatasetId": tiktok_run.default_dataset_id}
+items = client.dataset(tiktok_run["defaultDatasetId"]).list_items().items
 print(f"{migrated['actorId']}: {len(items)} items")
 ```
 
