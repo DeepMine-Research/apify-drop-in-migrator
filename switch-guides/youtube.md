@@ -1,103 +1,233 @@
-# YouTube: switch from Streamers or API Dojo to deepmine/youtube-scraper and deepmine/youtube-comments-scraper
+# Streamers YouTube Scraper alternative: switch and save 91%
 
-List prices on Apify Store, checked December 13, 2026 (UTC). Every row compares the same Apify plan on both sides. Prices are per 1,000 videos or comments. Neither deepmine Actor has a start fee.
+Change the Actor ID from `streamers/youtube-scraper` to `deepmine/youtube-scraper` and keep your input. 100,000 videos drop from $240 to **$19** on the Apify Business plan, and from $300 to **$25** on Starter. Prices are Apify Store list prices from December 21, 2026.
 
-## 1. Price, same plan to same plan
+[Cost](#cost-per-100000-rows) | [Code](#change-one-line) | [n8n](#n8n) | [Make](#make) | [MCP](#mcp-for-claude-cursor-and-other-ai-tools) | [Output](#what-comes-back) | [Differences](#what-stays-and-what-changes)
 
-**Videos, against streamers/youtube-scraper:**
+## Cost per 100,000 rows
 
-| Plan | deepmine/youtube-scraper | streamers/youtube-scraper | Lower by |
+| Apify plan | `streamers/youtube-scraper` | `deepmine/youtube-scraper` | You save |
 |---|---:|---:|---:|
-| Free | **$0.25** | $4.00 | 16.0x |
-| Starter | **$0.25** | $3.00 | 12.0x |
-| Scale | **$0.22** | $2.60 | 11.8x |
-| Business | **$0.19** | $2.40 | 12.6x |
+| Starter | $300 | **$25** | $275 (91%) |
+| Scale | $260 | **$22** | $238 (91%) |
+| Business | $240 | **$19** | $221 (92%) |
 
-**Channel videos with a date filter.** streamers adds its "Date range for channels" add-on per video; the date filter is free here:
+At 1,000,000 videos a month on Business, that is $2,400 against **$190**. You pay per delivered row. There is no start fee, and Apify platform usage is not billed on top.
 
-| Plan | deepmine/youtube-scraper | streamers/youtube-scraper | Lower by |
-|---|---:|---:|---:|
-| Free | **$0.25** | $5.30 | 21.2x |
-| Starter | **$0.25** | $4.00 | 16.0x |
-| Scale | **$0.22** | $3.40 | 15.5x |
-| Business | **$0.19** | $3.00 | 15.8x |
+## Change one line
 
-**Comments, against streamers/youtube-comments-scraper:**
+Your Apify account and token stay the same. The input below works on both Actors. The spend cap stops our run at $0.10.
 
-| Plan | deepmine/youtube-comments-scraper | streamers/youtube-comments-scraper | Lower by |
-|---|---:|---:|---:|
-| Free | **$0.12** | $2.00 | 16.7x |
-| Starter | **$0.10** | $1.50 | 15.0x |
-| Scale | **$0.08** | $1.20 | 15.0x |
-| Business | **$0.06** | $0.90 | 15.0x |
+**Python** (`pip install "apify-client>=3"`)
 
-**Videos, against apidojo/youtube-scraper.** API Dojo has one flat price with no add-ons:
+```python
+import os
+from decimal import Decimal
 
-| Plan | deepmine/youtube-scraper | apidojo/youtube-scraper | Lower by |
-|---|---:|---:|---:|
-| Free | **$0.25** | $0.50 | 2.0x |
-| Starter | **$0.25** | $0.495 | 2.0x |
-| Scale | **$0.22** | $0.49 | 2.2x |
-| Business | **$0.19** | $0.485 | 2.6x |
+from apify_client import ApifyClient
 
-**At 1,000,000 videos a month on Business:** API Dojo $485, streamers $2,400 ($3,000 with the channel date filter), deepmine $190. **At 1,000,000 comments a month on Business:** streamers $900, deepmine $60.
+client = ApifyClient(os.environ["APIFY_TOKEN"])
+# ACTOR = "streamers/youtube-scraper"  # before
+ACTOR = "deepmine/youtube-scraper"
 
-## 2. The one-line switch
-
-```diff
--run = client.actor("streamers/youtube-scraper").call(run_input=run_input)
-+run = client.actor("deepmine/youtube-scraper").call(run_input=run_input)
+run_input = {
+    "searchQueries": [
+        "sourdough starter tutorial"
+    ],
+    "maxResults": 50,
+    "maxResultsShorts": 0,
+    "maxResultStreams": 0
+}
+run = client.actor(ACTOR).call(run_input=run_input, max_total_charge_usd=Decimal("0.10"))
+for item in client.dataset(run.default_dataset_id).iterate_items():
+    print(item)
 ```
 
-```diff
--run = client.actor("streamers/youtube-comments-scraper").call(run_input=run_input)
-+run = client.actor("deepmine/youtube-comments-scraper").call(run_input=run_input)
+**JavaScript** (`npm install apify-client`, save as `switch.mjs`)
+
+```javascript
+import { ApifyClient } from 'apify-client';
+
+const client = new ApifyClient({ token: process.env.APIFY_TOKEN });
+// const ACTOR = 'streamers/youtube-scraper'; // before
+const ACTOR = 'deepmine/youtube-scraper';
+
+const input = {
+  "searchQueries": [
+    "sourdough starter tutorial"
+  ],
+  "maxResults": 50,
+  "maxResultsShorts": 0,
+  "maxResultStreams": 0
+};
+const run = await client.actor(ACTOR).call(input, { maxTotalChargeUsd: 0.1 });
+const { items } = await client.dataset(run.defaultDatasetId).listItems();
+console.log(items);
 ```
 
-- **streamers/youtube-scraper:** all 29 of its input names are fields on the live deepmine form, including `searchQueries`, `startUrls`, `maxResults`, `maxResultsShorts`, `maxResultStreams`, `oldestPostDate`, `dateFilter`, `sortingOrder`, `sortVideosBy`, `lengthFilter`, the `isHD`, `is4K`, `hasSubtitles` style feature switches and the subtitle fields. `downloadSubtitles: true` from older saved inputs turns subtitles on as well.
-- **streamers/youtube-comments-scraper:** all 4 of its input names are fields on the live form: `startUrls`, `maxComments`, `sortCommentsBy`, `oldestCommentDate`. Its field names (`cid`, `comment`, `voteCount`, `replyToCid`, `hasCreatorHeart`) carry over in the rows.
+**curl** (waits up to 5 minutes, then prints the rows)
 
-- **apidojo/youtube-scraper:** `youtubeHandles`, `keywords`, `startUrls`, `maxItems`, `includeShorts`, `uploadDate`, `duration`, `sort`, `features`, `gl` and `hl` are read. One difference: Apify's input form here expects `startUrls` as `{"url": "..."}` objects, so plain link strings are refused before the run starts. Wrap each link, or let the free [apify-drop-in-migrator](../README.md) do it:
+```bash
+curl -sS -X POST "https://api.apify.com/v2/acts/deepmine~youtube-scraper/run-sync-get-dataset-items?maxTotalChargeUsd=0.10" \
+  -H "Authorization: Bearer $APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"searchQueries": ["sourdough starter tutorial"], "maxResults": 50, "maxResultsShorts": 0, "maxResultStreams": 0}'
+```
+
+For longer runs, start the Actor without waiting and read the dataset when it finishes. The permanent ID `5VwXmeTWZgeo0fxXf` works anywhere the name does.
+
+## n8n
+
+Already using an HTTP Request node? Replace the Actor name in its URL. Starting fresh? Copy this node, click the n8n canvas and paste. Then pick a **Bearer Auth** credential that holds your Apify token.
+
+```json
+{
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deepmine~youtube-scraper/run-sync-get-dataset-items?timeout=240&maxTotalChargeUsd=0.10",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"searchQueries\": [\"sourdough starter tutorial\"], \"maxResults\": 50, \"maxResultsShorts\": 0, \"maxResultStreams\": 0}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "name": "Get videos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ]
+    }
+  ],
+  "connections": {}
+}
+```
+
+Each row arrives as its own n8n item. For full workflows with Google Sheets and Slack, see the [n8n templates](https://github.com/Preternix/apify-n8n-templates).
+
+## Make
+
+Use the **HTTP: Make a request** module:
+
+| Field | Value |
+|---|---|
+| URL | `https://api.apify.com/v2/acts/deepmine~youtube-scraper/run-sync-get-dataset-items?timeout=280&maxTotalChargeUsd=0.10` |
+| Method | POST |
+| Headers | `Authorization` with the value `Bearer YOUR_APIFY_TOKEN` |
+| Body type and content type | Raw, JSON (application/json) |
+| Request content | The JSON input from the curl example |
+| Parse response | Yes |
+| Timeout | 300 |
+
+Add an **Iterator** on `Data` to handle one row at a time.
+
+## MCP for Claude, Cursor and other AI tools
+
+Apify hosts an MCP server that offers any Actor as a tool. Add this to your client's MCP settings and sign in to Apify when it asks:
+
+```json
+{
+  "mcpServers": {
+    "apify": {
+      "type": "http",
+      "url": "https://mcp.apify.com/?tools=deepmine/youtube-scraper,deepmine/youtube-comments-scraper,deepmine/youtube-channel-scraper"
+    }
+  }
+}
+```
+
+Or run the Preternix server on your own machine. Its `youtube_scrape` tool covers this job, and it caps each call at $1 by default:
+
+```json
+{
+  "mcpServers": {
+    "preternix": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@preternix/apify-mcp@1.0.1"
+      ],
+      "env": {
+        "APIFY_TOKEN": "YOUR_APIFY_TOKEN"
+      }
+    }
+  }
+}
+```
+
+## What comes back
+
+A real row from our December 2026 tests. One video, trimmed to 10 fields.
+
+```json
+{
+  "title": "Easy Sourdough Starter Guide: Just Flour & Water!",
+  "url": "https://www.youtube.com/watch?v=-9Osn7JsP1Y",
+  "viewCount": 3461314,
+  "likes": 71535,
+  "commentsCount": 4710,
+  "date": "2024-03-01T16:30:09Z",
+  "duration": "00:08:02",
+  "channelName": "Natashas Kitchen",
+  "numberOfSubscribers": 4170000,
+  "searchQuery": "sourdough starter tutorial"
+}
+```
+
+## What stays and what changes
+
+**Your input stays.** `searchQueries`, `startUrls`, `maxResults`, `maxResultsShorts`, `maxResultStreams`, sorting, date and length filters use the same names.
+
+- **The channel date filter is free.** Streamers adds $1.00 (Starter) or $0.60 (Business) per 1,000 videos for it.
+- **Subtitles are included when YouTube has them.** Keep `transcriptionAndSubtitle` at `ALWAYS_SUBTITLES`, or use our own `subtitlesMode`. Speech-to-text for videos without captions is not offered.
+- **AI descriptions and summaries are not offered.** Those columns stay empty.
+
+## Speed
+
+- 6 "sourdough starter tutorial" videos: 8.4 s against 20.8 s for 6 rows, 2.4x faster, on the release that is live today.
+
+These are small single runs, so treat a gap under 2x as a tie.
+
+Both sides ran on Apify between December 19 and 21, 2026.
+Every test we publish, including the ones we lost, is on the [comparison page](https://preternix.com/benchmarks/#speed-tests).
+
+## Other YouTube jobs you can switch
+
+USD per 1,000 rows, Starter / Business.
+
+| Job | From | To | Input |
+|---|---|---|---|
+| Comments | `streamers/youtube-comments-scraper` $1.50 / $0.90 | [`deepmine/youtube-comments-scraper`](https://apify.com/deepmine/youtube-comments-scraper) **$0.10 / $0.06** | `startUrls`, `maxComments` and `sortCommentsBy` keep their names |
+| Channel videos | `streamers/youtube-channel-scraper` $1.00 / $0.50 | [`deepmine/youtube-channel-scraper`](https://apify.com/deepmine/youtube-channel-scraper) **$0.25 / $0.19** | All 6 input fields keep their names |
+
+## Coming from another Actor
+
+USD per 1,000 rows, Starter / Business.
+
+| From | Price | To | Price | Read as it is |
+|---|---:|---|---:|---|
+| `apidojo/youtube-scraper` | $0.495 / $0.485 | `deepmine/youtube-scraper` | **$0.25 / $0.19** | `youtubeHandles`, `keywords`, `maxItems`, `includeShorts`, `uploadDate`, `duration`, `sort`, `features`, `gl`, `hl` |
+
+API Dojo accepts `startUrls` as plain strings. Here each link needs the form `{"url": "..."}`. The free [migrator](../README.md) wraps them for you:
 
 ```bash
 node migrate.mjs apidojo/youtube-scraper '{"startUrls":["https://www.youtube.com/@TED"],"keywords":["pixel art"],"maxItems":40}'
 ```
 
-Pass your current Streamers input straight to the new Actor ID. That is the most direct route for YouTube.
+## Switch safely
 
-Prefer a translator? The free [apify-drop-in-migrator](../README.md) prints the new Actor ID, the input and the REST call, and turns `downloadSubtitles: true` into `subtitlesMode: ALWAYS_SUBTITLES`:
+1. Take a saved input and lower the limit to 50 rows.
+2. Run both Actors with a spend cap. Ours needs $0.10 at most for 50 rows.
+3. Compare the columns your code reads, the number of rows and the two bills.
+4. Change the Actor ID in your schedule, n8n, Make or code. Keep the old ID in a comment so you can go back.
 
-```bash
-node migrate.mjs streamers/youtube-scraper '{"searchQueries":["n8n tutorial"],"maxResults":20,"downloadSubtitles":true,"subtitlesLanguage":"en"}'
-```
-
-## 3. Included at no extra charge
-
-**deepmine/youtube-scraper:**
-
-- Each video's own subtitles in the row (`subtitlesMode: ALWAYS_SUBTITLES`), in SRT, VTT, XML or plain text, in the language you pick.
-- Channel date filter (`oldestPostDate`), which streamers charges $1.00 per 1,000 videos on Starter and $0.60 on Business.
-- Shorts and live streams per channel or search, search filters (upload date, length, type, HD, 4K, subtitles and more), and channel sort order.
-- RAG output (`outputFormat: rag_markdown`) with cited Markdown for AI pipelines.
-
-**deepmine/youtube-comments-scraper:**
-
-- Replies per comment, newest or top order, a comments-newer-than date, and an ISO `publishedAt` date on every comment.
-- RAG output for AI pipelines.
-
-Both default to 512 MB.
-
-## 4. What it does not do
-
-- No AI video descriptions or summaries, and no speech-to-text. Subtitles are YouTube's own tracks; videos without a track have none. (streamers sells AI descriptions, summaries and transcription as add-ons.) The `aiVideoDescription`, `aiVideoSummary` and `saveSubsToKVS` switches are accepted and ignored.
-- Search results come from YouTube in English (United States).
-- There is a "published after" date, but no "published before" bound.
-- A comment's `publishedAt` is worked out from the age YouTube shows ("3 weeks ago"), and `publishedAtEstimated` marks it.
-
-## 5. Check it yourself
-
-- Store pages: [deepmine/youtube-scraper](https://apify.com/deepmine/youtube-scraper), [deepmine/youtube-comments-scraper](https://apify.com/deepmine/youtube-comments-scraper), [streamers/youtube-scraper](https://apify.com/streamers/youtube-scraper), [streamers/youtube-comments-scraper](https://apify.com/streamers/youtube-comments-scraper), Pricing tab.
-- Run one channel on both with `maxTotalChargeUsd` set and compare the columns you read.
+Moving more than 100,000 rows a month? Email enterprise@preternix.com and we will run the side-by-side test on your input.
 
 ---
 

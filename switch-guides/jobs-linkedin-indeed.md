@@ -1,6 +1,6 @@
 # Jobs (no login): switch LinkedIn and Indeed job feeds to deepmine/linkedin-jobs-search and deepmine/indeed-jobs
 
-List prices on Apify Store, checked December 13, 2026 (UTC). Every row compares the same Apify plan on both sides. Prices are per 1,000 jobs. Neither deepmine Actor has a start fee. Start fees of the other Actors are left out of the tables and covered in section 1.
+List prices on Apify Store, checked December 21, 2026 (UTC). Every row compares the same Apify plan on both sides. Prices are per 1,000 jobs. Neither deepmine Actor has a start fee. Start fees of the other Actors are left out of the tables and covered in section 1.
 
 Both deepmine Actors read public job listings. No LinkedIn or Indeed account, cookies or login.
 
@@ -10,7 +10,7 @@ Both deepmine Actors read public job listings. No LinkedIn or Indeed account, co
 
 | Plan | deepmine/linkedin-jobs-search | curious_coder/linkedin-jobs-scraper | Lower by |
 |---|---:|---:|---:|
-| Free | **$0.06** | $2.00 | 33.3x |
+| Free | **$0.055** | $2.00 | 36.4x |
 | Starter | **$0.055** | $1.00 | 18.2x |
 | Scale | **$0.052** | $1.00 | 19.2x |
 | Business | **$0.049** | $1.00 | 20.4x |
@@ -21,18 +21,18 @@ Curious Coder's result also carries company details. Deepmine company details ar
 
 | Plan | deepmine/linkedin-jobs-search | valig/linkedin-jobs-scraper | Lower by |
 |---|---:|---:|---:|
-| Free | **$0.06** | $0.40 | 6.7x |
+| Free | **$0.055** | $0.40 | 7.3x |
 | Starter | **$0.055** | $0.36 | 6.5x |
 | Scale | **$0.052** | $0.32 | 6.2x |
 | Business | **$0.049** | $0.28 | 5.7x |
 
 valig also charges a start fee of $0.001 / $0.0009 / $0.0008 / $0.0007 per GB of run memory, and its runs default to 1 GB. On small scheduled runs that fee shows: a 20-job run on Starter costs $0.0081 there and $0.0011 here, with details.
 
-**LinkedIn, against kaix/linkedin-jobs-scraper (job plus Kai's $0.01 job-detail add-on).** Deepmine now lists lower per job on every plan.
+**LinkedIn, against kaix/linkedin-jobs-scraper (job plus Kai's $0.01 job-detail add-on).** Deepmine lists lower per job on every plan, and Kai also bills Apify platform usage to you on top.
 
 | Plan | deepmine/linkedin-jobs-search | kaix/linkedin-jobs-scraper | Lower by |
 |---|---:|---:|---:|
-| Free | **$0.06** | $0.07 | 1.2x |
+| Free | **$0.055** | $0.07 | 1.3x |
 | Starter | **$0.055** | $0.07 | 1.3x |
 | Scale | **$0.052** | $0.06 | 1.2x |
 | Business | **$0.049** | $0.06 | 1.2x |
@@ -107,8 +107,7 @@ Both default to 512 MB.
 
 ## 4. What it does not do
 
-- Kai lists a lower LinkedIn per-job price. Switch from Kai for the filters, multi-search runs and only-new runs, not for price alone.
-- Company details on LinkedIn are an add-on here ($0.05 per 1,000 on every plan), off by default.
+- LinkedIn shows logged-out visitors a changing set of jobs, so two runs of the same search can return a different top 10.
 - deepmine/indeed-jobs covers 27 Indeed country sites (US, GB, CA, AU, IE, NZ, IN, SG, PH, MY, ZA, AE, DE, AT, CH, FR, BE, NL, ES, IT, PT, PL, SE, MX, BR, AR, JP). valig/indeed-jobs-scraper lists more.
 - deepmine/indeed-jobs takes keyword searches, not pasted Indeed URLs.
 

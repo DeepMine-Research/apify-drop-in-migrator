@@ -1,115 +1,233 @@
-# Reddit: switch to deepmine/reddit-scraper and deepmine/subreddit-scraper
+# Automation Lab Reddit Scraper alternative: switch and save 91%
 
-List prices on Apify Store, checked December 13, 2026 (UTC). Every row compares the same Apify plan on both sides. Prices are per 1,000 results (a post, comment, user or community row). Neither deepmine Actor has a start fee, and Apify platform usage is included in the deepmine price.
+Change the Actor ID from `automation-lab/reddit-scraper` to `deepmine/reddit-scraper` and keep your input. 100,000 posts drop from $60 to **$5** on the Apify Business plan, and from $100 to **$7** on Starter. Prices are Apify Store list prices from December 21, 2026.
 
-The four most-used Reddit Actors on Apify Store by 30-day users are automation-lab/reddit-scraper, trudax/reddit-scraper-lite, harshmaur/reddit-scraper and fatihtahta/reddit-scraper-search-fast.
+[Cost](#cost-per-100000-rows) | [Code](#change-one-line) | [n8n](#n8n) | [Make](#make) | [MCP](#mcp-for-claude-cursor-and-other-ai-tools) | [Output](#what-comes-back) | [Differences](#what-stays-and-what-changes)
 
-## 1. Price, same plan to same plan
+## Cost per 100,000 rows
 
-deepmine/reddit-scraper lists at $0.07 / $0.07 / $0.06 / $0.05 and deepmine/subreddit-scraper at $0.09 / $0.07 / $0.06 / $0.05 (Free / Starter / Scale / Business).
-
-**automation-lab/reddit-scraper, per post** (plus a $0.003 start fee per run):
-
-| Plan | deepmine/reddit-scraper | automation-lab/reddit-scraper | Lower by |
+| Apify plan | `automation-lab/reddit-scraper` | `deepmine/reddit-scraper` | You save |
 |---|---:|---:|---:|
-| Free | **$0.07** | $1.15 | 16.4x |
-| Starter | **$0.07** | $1.00 | 14.3x |
-| Scale | **$0.06** | $0.78 | 13.0x |
-| Business | **$0.05** | $0.60 | 12.0x |
+| Starter | $100 | **$7** | $93 (93%) |
+| Scale | $78 | **$6** | $72 (92%) |
+| Business | $60 | **$5** | $55 (91%) |
 
-**automation-lab/reddit-scraper, per comment:**
+At 1,000,000 posts a month on Business, that is $600 against **$50**. You pay per delivered row. There is no start fee, and Apify platform usage is not billed on top.
 
-| Plan | deepmine/reddit-scraper | automation-lab/reddit-scraper | Lower by |
-|---|---:|---:|---:|
-| Free | **$0.07** | $0.75 | 10.7x |
-| Starter | **$0.07** | $0.65 | 9.3x |
-| Scale | **$0.06** | $0.51 | 8.5x |
-| Business | **$0.05** | $0.39 | 7.8x |
+## Change one line
 
-**trudax/reddit-scraper-lite, per result.** trudax bills Apify platform usage (compute and proxy) to the user on top of this price, so the real gap is wider than shown:
+Your Apify account and token stay the same. The input below works on both Actors. The spend cap stops our run at $0.10.
 
-| Plan | deepmine/reddit-scraper | trudax/reddit-scraper-lite | Lower by |
-|---|---:|---:|---:|
-| Free | **$0.07** | $1.80 | 25.7x |
-| Starter | **$0.07** | $1.53 | 21.9x |
-| Scale | **$0.06** | $1.27 | 21.2x |
-| Business | **$0.05** | $1.00 | 20.0x |
+**Python** (`pip install "apify-client>=3"`)
 
-**harshmaur/reddit-scraper, per result** (plus a $0.02 start fee per run):
+```python
+import os
+from decimal import Decimal
 
-| Plan | deepmine/reddit-scraper | harshmaur/reddit-scraper | Lower by |
-|---|---:|---:|---:|
-| Free | **$0.07** | $2.00 | 28.6x |
-| Starter | **$0.07** | $1.80 | 25.7x |
-| Scale | **$0.06** | $1.60 | 26.7x |
-| Business | **$0.05** | $1.50 | 30.0x |
+from apify_client import ApifyClient
 
-**fatihtahta/reddit-scraper-search-fast, per result:**
+client = ApifyClient(os.environ["APIFY_TOKEN"])
+# ACTOR = "automation-lab/reddit-scraper"  # before
+ACTOR = "deepmine/reddit-scraper"
 
-| Plan | deepmine/reddit-scraper | fatihtahta/reddit-scraper-search-fast | Lower by |
-|---|---:|---:|---:|
-| Free | **$0.07** | $1.49 | 21.3x |
-| Starter | **$0.07** | $1.39 | 19.9x |
-| Scale | **$0.06** | $1.29 | 21.5x |
-| Business | **$0.05** | $1.19 | 23.8x |
-
-**apify/reddit-scraper, per post** (comments $2.90 per 1,000 on Starter, communities $5.75):
-
-| Plan | deepmine/reddit-scraper | apify/reddit-scraper | Lower by |
-|---|---:|---:|---:|
-| Free | **$0.07** | $4.00 | 57.1x |
-| Starter | **$0.07** | $3.50 | 50.0x |
-| Scale | **$0.06** | $3.00 | 50.0x |
-| Business | **$0.05** | $2.50 | 50.0x |
-
-**trudax/reddit-scraper (the full version, now marked deprecated on Apify Store), per result.** It bills platform usage to the user on top, plus a start fee:
-
-| Plan | deepmine/reddit-scraper | trudax/reddit-scraper | Lower by |
-|---|---:|---:|---:|
-| Free | **$0.07** | $0.10 | 1.4x |
-| Starter | **$0.07** | $0.10 | 1.4x |
-| Scale | **$0.06** | $0.10 | 1.7x |
-| Business | **$0.05** | $0.10 | 2.0x |
-
-**Start fees on frequent schedules:** a brand monitor that runs every 2 hours makes 360 runs a month. At $0.02 a run, that is $7.20 a month in start fees alone on harshmaur/reddit-scraper, before any results. deepmine charges no start fee.
-
-## 2. The one-line switch
-
-```diff
--run = client.actor("trudax/reddit-scraper-lite").call(run_input=run_input)
-+run = client.actor("deepmine/reddit-scraper").call(run_input=run_input)
+run_input = {
+    "urls": [
+        "https://www.reddit.com/r/technology/"
+    ],
+    "sort": "hot",
+    "maxPostsPerSource": 50,
+    "includeComments": False
+}
+run = client.actor(ACTOR).call(run_input=run_input, max_total_charge_usd=Decimal("0.10"))
+for item in client.dataset(run.default_dataset_id).iterate_items():
+    print(item)
 ```
 
-Keep your input JSON. `searches`, `startUrls`, `sort`, `time` and `includeNSFW` are fields on the live form, and the live code reads the other Actors' API input names for sources, limits, dates and sorting:
+**JavaScript** (`npm install apify-client`, save as `switch.mjs`)
 
-- **trudax/reddit-scraper-lite and trudax/reddit-scraper:** 27 of 28 input names (leave out any saved `sessionToken`: no Reddit login is needed), including `maxItems`, `maxPostCount`, `maxComments`, `searchPosts`, `searchComments`, `searchCommunities`, `searchUsers`, `searchCommunityName`, `postDateLimit`, `commentDateLimit`, `skipComments`.
-- **fatihtahta/reddit-scraper-search-fast and apify/reddit-scraper:** all of their input names.
-- **automation-lab/reddit-scraper:** all source, limit and date names (`searchQueries`, `searchQuery`, `searchSubreddit`, `urls`, `maxPostsPerSource`, `timeFilter`, `includeNsfw` and more). A zero `maxPostsPerSource` uses the 100,000 per-source ceiling, and duplicate posts are saved once.
-- **harshmaur/reddit-scraper:** all source, limit and date names (`searchTerms`, `subredditUrls`, `maxPostsCount`, `crawlCommentsPerPost`, `postedAfter` and more).
+```javascript
+import { ApifyClient } from 'apify-client';
 
-Not read: switches that tune another Actor's own crawler (`maxRequestRetries`), its AI labels and its MCP or Slack exports. Use the free labels in section 3 instead.
+const client = new ApifyClient({ token: process.env.APIFY_TOKEN });
+// const ACTOR = 'automation-lab/reddit-scraper'; // before
+const ACTOR = 'deepmine/reddit-scraper';
 
-For a subreddit feed, `deepmine/subreddit-scraper` takes `subreddits`, `sort`, `time` and `maxItemsPerSource`, and reads past Reddit's 1,000-post listing limit when you ask for more than 1,000 posts.
+const input = {
+  "urls": [
+    "https://www.reddit.com/r/technology/"
+  ],
+  "sort": "hot",
+  "maxPostsPerSource": 50,
+  "includeComments": false
+};
+const run = await client.actor(ACTOR).call(input, { maxTotalChargeUsd: 0.1 });
+const { items } = await client.dataset(run.defaultDatasetId).listItems();
+console.log(items);
+```
 
-## 3. Included at no extra charge
+**curl** (waits up to 5 minutes, then prints the rows)
 
-- **Sentiment** (`includeSentiment`): positive, neutral or negative, plus a score from -1 to 1, on posts and comments.
-- **Lead intent** (`includeLeadIntent`): how plainly a post or comment asks for a product: high, medium, low or none.
-- **Filters:** include and exclude words, exact phrase, flair, minimum score, minimum and maximum comments, moderator posts only, posted after and before.
-- **Comments with context:** reply trees, reply depth, comment sort, and the parent post for comment search results.
-- **RAG output** (`outputFormat: rag_markdown`): citeable Markdown on eligible rows for AI pipelines.
-- A result found by several inputs is charged once per run. Runs default to 512 MB.
+```bash
+curl -sS -X POST "https://api.apify.com/v2/acts/deepmine~reddit-scraper/run-sync-get-dataset-items?maxTotalChargeUsd=0.10" \
+  -H "Authorization: Bearer $APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"urls": ["https://www.reddit.com/r/technology/"], "sort": "hot", "maxPostsPerSource": 50, "includeComments": false}'
+```
 
-## 4. What it does not do
+For longer runs, start the Actor without waiting and read the dataset when it finishes. The permanent ID `avf0RUdxmNzcfNrQL` works anywhere the name does.
 
-- No AI analysis beyond the built-in sentiment and lead-intent labels (no custom AI labels, pain-point or competitor tags).
-- No built-in MCP, Slack or email export. Use the Apify integrations, n8n or Make.
-- Public Reddit data only, no login and no private communities.
+## n8n
 
-## 5. Check it yourself
+Already using an HTTP Request node? Replace the Actor name in its URL. Starting fresh? Copy this node, click the n8n canvas and paste. Then pick a **Bearer Auth** credential that holds your Apify token.
 
-- Store pages: [deepmine/reddit-scraper](https://apify.com/deepmine/reddit-scraper), [deepmine/subreddit-scraper](https://apify.com/deepmine/subreddit-scraper) and the Actor you use now, Pricing tab.
-- Compare each Actor's 30-day run success on its Store page, and run your own keyword on both with `maxTotalChargeUsd` set.
+```json
+{
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deepmine~reddit-scraper/run-sync-get-dataset-items?timeout=240&maxTotalChargeUsd=0.10",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"urls\": [\"https://www.reddit.com/r/technology/\"], \"sort\": \"hot\", \"maxPostsPerSource\": 50, \"includeComments\": false}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "name": "Get posts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ]
+    }
+  ],
+  "connections": {}
+}
+```
+
+Each row arrives as its own n8n item. For full workflows with Google Sheets and Slack, see the [n8n templates](https://github.com/Preternix/apify-n8n-templates).
+
+## Make
+
+Use the **HTTP: Make a request** module:
+
+| Field | Value |
+|---|---|
+| URL | `https://api.apify.com/v2/acts/deepmine~reddit-scraper/run-sync-get-dataset-items?timeout=280&maxTotalChargeUsd=0.10` |
+| Method | POST |
+| Headers | `Authorization` with the value `Bearer YOUR_APIFY_TOKEN` |
+| Body type and content type | Raw, JSON (application/json) |
+| Request content | The JSON input from the curl example |
+| Parse response | Yes |
+| Timeout | 300 |
+
+Add an **Iterator** on `Data` to handle one row at a time.
+
+## MCP for Claude, Cursor and other AI tools
+
+Apify hosts an MCP server that offers any Actor as a tool. Add this to your client's MCP settings and sign in to Apify when it asks:
+
+```json
+{
+  "mcpServers": {
+    "apify": {
+      "type": "http",
+      "url": "https://mcp.apify.com/?tools=deepmine/reddit-scraper,deepmine/reddit-comments-scraper"
+    }
+  }
+}
+```
+
+Or run the Preternix server on your own machine. Its `reddit_search` tool covers this job, and it caps each call at $1 by default:
+
+```json
+{
+  "mcpServers": {
+    "preternix": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@preternix/apify-mcp@1.0.1"
+      ],
+      "env": {
+        "APIFY_TOKEN": "YOUR_APIFY_TOKEN"
+      }
+    }
+  }
+}
+```
+
+## What comes back
+
+A real row from our December 2026 tests. One post, trimmed to 11 fields.
+
+```json
+{
+  "dataType": "post",
+  "id": "t3_1yq7mhn",
+  "title": "PlayStation deletes nostalgic Christmas post about games under the tree after massive ...",
+  "communityName": "r/technology",
+  "upVotes": 15109,
+  "upvoteRatio": 0.97,
+  "commentsCount": 886,
+  "flair": "Business",
+  "createdAt": "2026-12-21T14:04:03Z",
+  "domain": "tomshardware.com",
+  "url": "https://www.reddit.com/r/technology/comments/1yq7mhn/playstation_deletes_nostalgic_christmas_post/"
+}
+```
+
+## What stays and what changes
+
+**Your input stays.** `urls`, `searchQueries`, `sort`, `timeFilter`, `maxPostsPerSource`, `includeComments`, `maxCommentsPerPost` and the keyword filters are read as they are.
+
+- **No start fee.** Automation Lab charges $0.003 per run, which adds up on frequent small runs.
+- **Exports to other tools are not built in.** Leave out the `mcpDestination` fields and send rows on with n8n, Make or your own code.
+- **Coming from `trudax/reddit-scraper-lite`?** Its `startUrls`, `searches`, `maxItems` and `skipComments` fields are read too. That Actor lists $1.53 (Starter) or $1.00 (Business) per 1,000 rows and bills Apify platform usage on top.
+
+## Speed
+
+- 10 hot posts in r/technology: 1.5 s against 4.6 s for 10 rows, 3.0x faster, on the release that is live today.
+
+These are small single runs, so treat a gap under 2x as a tie.
+
+Both sides ran on Apify between December 19 and 21, 2026.
+Every test we publish, including the ones we lost, is on the [comparison page](https://preternix.com/benchmarks/#speed-tests).
+
+## Other Reddit jobs you can switch
+
+USD per 1,000 rows, Starter / Business.
+
+| Job | From | To | Input |
+|---|---|---|---|
+| Comments | `automation-lab/reddit-scraper` $0.65 / $0.39 | [`deepmine/reddit-comments-scraper`](https://apify.com/deepmine/reddit-comments-scraper) **$0.15 / $0.12** | Paste post links into `startUrls` |
+
+## Coming from another Actor
+
+USD per 1,000 rows, Starter / Business.
+
+| From | Price | To | Price | Read as it is |
+|---|---:|---|---:|---|
+| `trudax/reddit-scraper-lite` | $1.53 / $1.00, plus platform usage | `deepmine/reddit-scraper` | **$0.07 / $0.05** | 27 of 28 input names. Leave out `sessionToken`: no Reddit login is needed |
+| `harshmaur/reddit-scraper` | $1.80 / $1.50, plus a $0.02 start fee | `deepmine/reddit-scraper` | **$0.07 / $0.05** | `searchTerms`, `subredditUrls`, `maxPostsCount`, `crawlCommentsPerPost`, `postedAfter` and the other source, limit and date names |
+| `fatihtahta/reddit-scraper-search-fast` | $1.39 / $1.19 | `deepmine/reddit-scraper` | **$0.07 / $0.05** | All input names |
+| `apify/reddit-scraper` | $3.50 / $2.50 per post | `deepmine/reddit-scraper` | **$0.07 / $0.05** | All input names |
+| `trudax/reddit-scraper` | $0.10 / $0.10, plus platform usage | `deepmine/reddit-scraper` | **$0.07 / $0.05** | The same names as Reddit Scraper Lite. This Actor is marked deprecated on Apify Store |
+
+For a subreddit feed, `deepmine/subreddit-scraper` takes `subreddits`, `sort`, `time` and `maxItemsPerSource` at the same price. Step-by-step guides with field maps are in [reddit-workflows](https://github.com/DeepMine-Research/reddit-workflows/tree/main/migrations).
+
+## Switch safely
+
+1. Take a saved input and lower the limit to 50 rows.
+2. Run both Actors with a spend cap. Ours needs $0.10 at most for 50 rows.
+3. Compare the columns your code reads, the number of rows and the two bills.
+4. Change the Actor ID in your schedule, n8n, Make or code. Keep the old ID in a comment so you can go back.
+
+Moving more than 100,000 rows a month? Email enterprise@preternix.com and we will run the side-by-side test on your input.
 
 ---
 

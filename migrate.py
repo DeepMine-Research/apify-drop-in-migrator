@@ -5,7 +5,7 @@ Translate legacy Apify Actor IDs and input JSON payloads into drop-in
 Preternix (deepmine/*) Actors across Instagram, Google Maps, TikTok,
 Facebook/Meta, YouTube, LinkedIn, and Reddit.
 
-Verified Store list prices: December 13, 2026 (USD per 1,000 results, base tier).
+Verified Store list prices: December 21, 2026 (USD per 1,000 results, base tier).
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import sys
 from decimal import Decimal
 from typing import Any, Callable
 
-PRICE_VERIFIED_DATE = "2026-12-13"
+PRICE_VERIFIED_DATE = "2026-12-21"
 
 
 def _to_string_array(value: Any) -> list[str]:
@@ -293,7 +293,7 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "apify/instagram-scraper": {
         "platform": "Instagram",
         "target": "deepmine/instagram-scraper",
-        "pricing": {"currentFreePer1k": 2.7, "currentBusinessPer1k": 1.5, "targetFreePer1k": 0.14, "targetBusinessPer1k": 0.09},
+        "pricing": {"currentFreePer1k": 2.7, "currentBusinessPer1k": 1.5, "targetFreePer1k": 0.08, "targetBusinessPer1k": 0.08},
         "renames": {},
         "alternatives": {
             "deepmine/instagram-reels-search": {
@@ -305,14 +305,14 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "apify/instagram-profile-scraper": {
         "platform": "Instagram",
         "target": "deepmine/instagram-profile-scraper",
-        "pricing": {"currentFreePer1k": 2.6, "currentBusinessPer1k": 1.6, "targetFreePer1k": 0.59, "targetBusinessPer1k": 0.45},
+        "pricing": {"currentFreePer1k": 2.6, "currentBusinessPer1k": 1.6, "targetFreePer1k": 0.49, "targetBusinessPer1k": 0.45},
         "renames": {"resultsLimit": "maxResults"},
         "transform": _transform_ig_profile,
     },
     "apify/instagram-reel-scraper": {
         "platform": "Instagram",
         "target": "deepmine/instagram-reels-scraper",
-        "pricing": {"currentFreePer1k": 2.6, "currentBusinessPer1k": 1.0, "targetFreePer1k": 0.69, "targetBusinessPer1k": 0.39},
+        "pricing": {"currentFreePer1k": 2.6, "currentBusinessPer1k": 1.0, "targetFreePer1k": 0.08, "targetBusinessPer1k": 0.08},
         "renames": {
             "resultsLimit": "maxReelsPerProfile",
             "includeDownloadedVideo": "includeVideoUrl",
@@ -328,26 +328,26 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "apify/instagram-search-scraper": {
         "platform": "Instagram",
         "target": "deepmine/instagram-scraper",
-        "pricing": {"currentFreePer1k": 2.7, "currentBusinessPer1k": 1.5, "targetFreePer1k": 0.14, "targetBusinessPer1k": 0.09},
+        "pricing": {"currentFreePer1k": 2.7, "currentBusinessPer1k": 1.5, "targetFreePer1k": 0.08, "targetBusinessPer1k": 0.08},
         "renames": {},
         "transform": _transform_ig_search,
     },
     "apify/instagram-hashtag-scraper": {
         "platform": "Instagram",
         "target": "deepmine/instagram-hashtag-scraper",
-        "pricing": {"currentFreePer1k": 2.6, "currentBusinessPer1k": 1.9, "targetFreePer1k": 0.49, "targetBusinessPer1k": 0.29},
+        "pricing": {"currentFreePer1k": 2.6, "currentBusinessPer1k": 1.9, "targetFreePer1k": 0.1, "targetBusinessPer1k": 0.1},
         "renames": {},
     },
     "apify/instagram-comment-scraper": {
         "platform": "Instagram",
         "target": "deepmine/instagram-comments-scraper",
-        "pricing": {"currentFreePer1k": 2.6, "currentBusinessPer1k": 1.9, "targetFreePer1k": 0.25, "targetBusinessPer1k": 0.15},
+        "pricing": {"currentFreePer1k": 2.6, "currentBusinessPer1k": 1.9, "targetFreePer1k": 0.09, "targetBusinessPer1k": 0.07},
         "renames": {},
     },
     "steadyfetch/instagram-reel-transcript-scraper": {
         "platform": "Instagram",
         "target": "deepmine/instagram-reel-transcript-scraper",
-        "pricing": {"currentFreePer1k": 15.0, "currentBusinessPer1k": 10.0, "targetFreePer1k": 0.49, "targetBusinessPer1k": 0.29},
+        "pricing": {"currentFreePer1k": 15.0, "currentBusinessPer1k": 10.0, "targetFreePer1k": 0.45, "targetBusinessPer1k": 0.29},
         "renames": {"resultsLimit": "maxReelsPerProfile"},
         "transform": _transform_ig_reel_transcript,
     },
@@ -383,12 +383,12 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "clockworks/tiktok-scraper": {
         "platform": "TikTok",
         "target": "deepmine/tiktok-scraper",
-        "pricing": {"currentFreePer1k": 3.7, "currentBusinessPer1k": 1.7, "targetFreePer1k": 0.25, "targetBusinessPer1k": 0.19},
+        "pricing": {"currentFreePer1k": 3.7, "currentBusinessPer1k": 1.7, "targetFreePer1k": 0.17, "targetBusinessPer1k": 0.15},
         "renames": _TIKTOK_SCRAPER_RENAMES,
         "transform": _transform_tiktok_scraper,
         "alternatives": {
             "deepmine/tiktok-search-api": {
-                "pricing": {"targetFreePer1k": 0.24, "targetBusinessPer1k": 0.17},
+                "pricing": {"targetFreePer1k": 0.15, "targetBusinessPer1k": 0.12},
                 "note": "Keyword, hashtag and creator search jobs; reads the same input as-is.",
             },
         },
@@ -396,7 +396,7 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "clockworks/tiktok-profile-scraper": {
         "platform": "TikTok",
         "target": "deepmine/tiktok-profile-videos",
-        "pricing": {"currentFreePer1k": 3.0, "currentBusinessPer1k": 1.0, "targetFreePer1k": 0.22, "targetBusinessPer1k": 0.14},
+        "pricing": {"currentFreePer1k": 3.0, "currentBusinessPer1k": 1.0, "targetFreePer1k": 0.099, "targetBusinessPer1k": 0.089},
         "renames": {
             "resultsPerPage": "maxVideosPerProfile",
             "profileScrapeSections": "profileSections",
@@ -409,11 +409,11 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "apidojo/tiktok-scraper": {
         "platform": "TikTok",
         "target": "deepmine/tiktok-scraper",
-        "pricing": {"currentFreePer1k": 0.3, "currentBusinessPer1k": 0.291, "targetFreePer1k": 0.25, "targetBusinessPer1k": 0.19},
+        "pricing": {"currentFreePer1k": 0.3, "currentBusinessPer1k": 0.291, "targetFreePer1k": 0.17, "targetBusinessPer1k": 0.15},
         "renames": {},
         "alternatives": {
             "deepmine/tiktok-search-api": {
-                "pricing": {"targetFreePer1k": 0.24, "targetBusinessPer1k": 0.17},
+                "pricing": {"targetFreePer1k": 0.15, "targetBusinessPer1k": 0.12},
                 "note": "Keyword, hashtag and creator search jobs; reads the same input as-is.",
             },
         },
@@ -421,14 +421,14 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "apidojo/tiktok-profile-scraper": {
         "platform": "TikTok",
         "target": "deepmine/tiktok-scraper",
-        "pricing": {"currentFreePer1k": 0.3, "currentBusinessPer1k": 0.291, "targetFreePer1k": 0.25, "targetBusinessPer1k": 0.19},
+        "pricing": {"currentFreePer1k": 0.3, "currentBusinessPer1k": 0.291, "targetFreePer1k": 0.17, "targetBusinessPer1k": 0.15},
         "renames": {},
     },
     # --- Facebook & Meta Ad Library ---
     "apify/facebook-posts-scraper": {
         "platform": "Facebook",
         "target": "deepmine/facebook-posts-scraper",
-        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 2.0, "targetFreePer1k": 0.89, "targetBusinessPer1k": 0.49},
+        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 2.0, "targetFreePer1k": 0.69, "targetBusinessPer1k": 0.49},
         "renames": {},
         "transform": _transform_fb_posts,
         "alternatives": {
@@ -442,7 +442,7 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "apify/facebook-pages-scraper": {
         "platform": "Facebook",
         "target": "deepmine/facebook-pages-scraper",
-        "pricing": {"currentFreePer1k": 12.0, "currentBusinessPer1k": 5.4, "targetFreePer1k": 0.99, "targetBusinessPer1k": 0.65},
+        "pricing": {"currentFreePer1k": 12.0, "currentBusinessPer1k": 5.4, "targetFreePer1k": 0.89, "targetBusinessPer1k": 0.65},
         "renames": {"urls": "startUrls"},
     },
     "apify/facebook-comments-scraper": {
@@ -454,13 +454,13 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "apify/facebook-groups-scraper": {
         "platform": "Facebook",
         "target": "deepmine/facebook-groups-scraper",
-        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 2.6, "targetFreePer1k": 0.49, "targetBusinessPer1k": 0.22},
+        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 2.6, "targetFreePer1k": 0.42, "targetBusinessPer1k": 0.22},
         "renames": {},
     },
     "apify/facebook-reels-scraper": {
         "platform": "Facebook",
         "target": "deepmine/facebook-reels-scraper",
-        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 3.16, "targetFreePer1k": 1.39, "targetBusinessPer1k": 0.79},
+        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 3.16, "targetFreePer1k": 1.19, "targetBusinessPer1k": 0.79},
         "renames": {},
     },
     "apify/facebook-ads-scraper": {
@@ -504,14 +504,14 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "pintostudio/youtube-transcript-scraper": {
         "platform": "YouTube",
         "target": "deepmine/youtube-transcript-scraper",
-        "pricing": {"currentFreePer1k": 10.0, "currentBusinessPer1k": 10.0, "targetFreePer1k": 0.49, "targetBusinessPer1k": 0.29},
+        "pricing": {"currentFreePer1k": 10.0, "currentBusinessPer1k": 10.0, "targetFreePer1k": 0.39, "targetBusinessPer1k": 0.29},
         "renames": {},
         "transform": _transform_youtube_transcript,
     },
     "starvibe/youtube-video-transcript": {
         "platform": "YouTube",
         "target": "deepmine/youtube-transcript-scraper",
-        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 5.0, "targetFreePer1k": 0.49, "targetBusinessPer1k": 0.29},
+        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 5.0, "targetFreePer1k": 0.39, "targetBusinessPer1k": 0.29},
         "renames": {},
         "transform": _transform_youtube_transcript,
     },
@@ -519,14 +519,14 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "harvestapi/linkedin-post-search": {
         "platform": "LinkedIn",
         "target": "deepmine/linkedin-post-search",
-        "pricing": {"currentFreePer1k": 2.0, "currentBusinessPer1k": 1.5, "targetFreePer1k": 0.59, "targetBusinessPer1k": 0.29},
+        "pricing": {"currentFreePer1k": 2.0, "currentBusinessPer1k": 1.5, "targetFreePer1k": 0.49, "targetBusinessPer1k": 0.29},
         "renames": {"scrapeComments": "includeComments"},
         "transform": _transform_linkedin_posts_harvest,
     },
     "apimaestro/linkedin-posts-search-scraper-no-cookies": {
         "platform": "LinkedIn",
         "target": "deepmine/linkedin-post-search",
-        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 5.0, "targetFreePer1k": 0.59, "targetBusinessPer1k": 0.29},
+        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 5.0, "targetFreePer1k": 0.49, "targetBusinessPer1k": 0.29},
         "renames": {
             "total_posts": "maxPosts",
             "date_filter": "postedLimit",
@@ -537,7 +537,7 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "harvestapi/linkedin-profile-scraper": {
         "platform": "LinkedIn",
         "target": "deepmine/linkedin-profile-scraper",
-        "pricing": {"currentFreePer1k": 4.0, "currentBusinessPer1k": 3.2, "targetFreePer1k": 1.49, "targetBusinessPer1k": 0.99},
+        "pricing": {"currentFreePer1k": 4.0, "currentBusinessPer1k": 3.2, "targetFreePer1k": 0.29, "targetBusinessPer1k": 0.29},
         "renames": {
             "queries": "profileUrls",
             "urls": "profileUrls",
@@ -547,7 +547,7 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "curious_coder/linkedin-jobs-scraper": {
         "platform": "LinkedIn",
         "target": "deepmine/linkedin-jobs-search",
-        "pricing": {"currentFreePer1k": 2.0, "currentBusinessPer1k": 1.0, "targetFreePer1k": 0.06, "targetBusinessPer1k": 0.049},
+        "pricing": {"currentFreePer1k": 2.0, "currentBusinessPer1k": 1.0, "targetFreePer1k": 0.055, "targetBusinessPer1k": 0.049},
         "renames": {
             "urls": "searchUrls",
             "count": "maxResults",
@@ -558,7 +558,7 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "bebity/linkedin-jobs-scraper": {
         "platform": "LinkedIn",
         "target": "deepmine/linkedin-jobs-search",
-        "pricing": {"currentFreePer1k": 1.5, "currentBusinessPer1k": 1.0, "targetFreePer1k": 0.06, "targetBusinessPer1k": 0.049},
+        "pricing": {"currentFreePer1k": 1.5, "currentBusinessPer1k": 1.0, "targetFreePer1k": 0.055, "targetBusinessPer1k": 0.049},
         "renames": {
             "title": "keywords",
             "rows": "maxResults",
@@ -568,13 +568,13 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "valig/linkedin-jobs-scraper": {
         "platform": "LinkedIn",
         "target": "deepmine/linkedin-jobs-search",
-        "pricing": {"currentFreePer1k": 0.4, "currentBusinessPer1k": 0.28, "targetFreePer1k": 0.06, "targetBusinessPer1k": 0.049},
+        "pricing": {"currentFreePer1k": 0.4, "currentBusinessPer1k": 0.28, "targetFreePer1k": 0.055, "targetBusinessPer1k": 0.049},
         "renames": {},
     },
     "kaix/linkedin-jobs-scraper": {
         "platform": "LinkedIn",
         "target": "deepmine/linkedin-jobs-search",
-        "pricing": {"currentFreePer1k": 0.06, "currentBusinessPer1k": 0.05, "targetFreePer1k": 0.06, "targetBusinessPer1k": 0.049},
+        "pricing": {"currentFreePer1k": 0.06, "currentBusinessPer1k": 0.05, "targetFreePer1k": 0.055, "targetBusinessPer1k": 0.049},
         "renames": {},
     },
     # --- Reddit ---

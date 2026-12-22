@@ -1,133 +1,232 @@
-# TikTok: switch from Clockworks or API Dojo to deepmine/tiktok-scraper and deepmine/tiktok-search-api
+# Clockworks TikTok Scraper alternative: switch and save 91%
 
-List prices on Apify Store, checked December 13, 2026 (UTC). Every row compares the same Apify plan on both sides. Prices are per 1,000 videos. Neither deepmine Actor has a start fee. clockworks/tiktok-scraper adds $0.001 per run; it is left out below. API Dojo has no start fee.
+Change the Actor ID from `clockworks/tiktok-scraper` to `deepmine/tiktok-scraper` and keep your input. 100,000 videos drop from $170 to **$15** on the Apify Business plan, and from $300 to **$17** on Starter. Prices are Apify Store list prices from December 21, 2026.
 
-Use **deepmine/tiktok-scraper** as the drop-in for profiles, hashtags, video links and searches. Use **deepmine/tiktok-search-api** for keyword search at volume (related searches, one video per creator, plain-text captions).
+[Cost](#cost-per-100000-rows) | [Code](#change-one-line) | [n8n](#n8n) | [Make](#make) | [MCP](#mcp-for-claude-cursor-and-other-ai-tools) | [Output](#what-comes-back) | [Differences](#what-stays-and-what-changes)
 
-## 1. Price, same plan to same plan
+## Cost per 100,000 rows
 
-**deepmine/tiktok-scraper against clockworks, video only:**
-
-| Plan | deepmine/tiktok-scraper | clockworks/tiktok-scraper | Lower by |
+| Apify plan | `clockworks/tiktok-scraper` | `deepmine/tiktok-scraper` | You save |
 |---|---:|---:|---:|
-| Free | **$0.25** | $3.70 | 14.8x |
-| Starter | **$0.25** | $3.00 | 12.0x |
-| Scale | **$0.22** | $2.30 | 10.5x |
-| Business | **$0.19** | $1.70 | 8.9x |
+| Starter | $300 | **$17** | $283 (94%) |
+| Scale | $230 | **$16** | $214 (93%) |
+| Business | $170 | **$15** | $155 (91%) |
 
-**The same, with a date filter.** clockworks adds its "Date filter" add-on per video; date filters are free here:
+At 1,000,000 videos a month on Business, that is $1,700 against **$150**. You pay per delivered row. There is no start fee, and Apify platform usage is not billed on top.
 
-| Plan | deepmine/tiktok-scraper | clockworks/tiktok-scraper | Lower by |
-|---|---:|---:|---:|
-| Free | **$0.25** | $5.00 | 20.0x |
-| Starter | **$0.25** | $4.00 | 16.0x |
-| Scale | **$0.22** | $3.10 | 14.1x |
-| Business | **$0.19** | $2.30 | 12.1x |
+## Change one line
 
-**deepmine/tiktok-search-api against clockworks, search video only:**
+Your Apify account and token stay the same. The input below works on both Actors. The spend cap stops our run at $0.10.
 
-| Plan | deepmine/tiktok-search-api | clockworks/tiktok-scraper | Lower by |
-|---|---:|---:|---:|
-| Free | **$0.24** | $3.70 | 15.4x |
-| Starter | **$0.24** | $3.00 | 12.5x |
-| Scale | **$0.21** | $2.30 | 11.0x |
-| Business | **$0.17** | $1.70 | 10.0x |
+**Python** (`pip install "apify-client>=3"`)
 
-**The same, with search sorting.** clockworks adds its "Search video sorting" add-on per video; sorting is free here:
+```python
+import os
+from decimal import Decimal
 
-| Plan | deepmine/tiktok-search-api | clockworks/tiktok-scraper | Lower by |
-|---|---:|---:|---:|
-| Free | **$0.24** | $5.00 | 20.8x |
-| Starter | **$0.24** | $4.00 | 16.7x |
-| Scale | **$0.21** | $3.10 | 14.8x |
-| Business | **$0.17** | $2.30 | 13.5x |
+from apify_client import ApifyClient
 
-Other clockworks add-ons, per 1,000 on Free / Starter / Scale / Business: popularity filter $1.30 / $1.00 / $0.80 / $0.60, scrape as in country $1.30 / $1.00 / $0.80 / $0.60, comments $1.25 / $1.00 / $0.75 / $0.50 per 1,000 comments. Each one stacks on the video price.
+client = ApifyClient(os.environ["APIFY_TOKEN"])
+# ACTOR = "clockworks/tiktok-scraper"  # before
+ACTOR = "deepmine/tiktok-scraper"
 
-**At 1,000,000 videos a month on Business with a date filter:** clockworks $2,300, deepmine $190.
-
-**Against API Dojo (apidojo/tiktok-scraper), per video.** API Dojo has one flat price with no add-ons:
-
-| Plan | deepmine/tiktok-scraper | apidojo/tiktok-scraper | Lower by |
-|---|---:|---:|---:|
-| Free | **$0.25** | $0.30 | 1.2x |
-| Starter | **$0.25** | $0.297 | 1.2x |
-| Scale | **$0.22** | $0.294 | 1.3x |
-| Business | **$0.19** | $0.291 | 1.5x |
-
-**deepmine/tiktok-search-api against API Dojo, search video:**
-
-| Plan | deepmine/tiktok-search-api | apidojo/tiktok-scraper | Lower by |
-|---|---:|---:|---:|
-| Free | **$0.24** | $0.30 | 1.2x |
-| Starter | **$0.24** | $0.297 | 1.2x |
-| Scale | **$0.21** | $0.294 | 1.4x |
-| Business | **$0.17** | $0.291 | 1.7x |
-
-**API Dojo's profile scraper (apidojo/tiktok-profile-scraper) against deepmine/tiktok-scraper:**
-
-| Plan | deepmine/tiktok-scraper | apidojo/tiktok-profile-scraper | Lower by |
-|---|---:|---:|---:|
-| Free | **$0.25** | $0.30 | 1.2x |
-| Starter | **$0.25** | $0.297 | 1.2x |
-| Scale | **$0.22** | $0.294 | 1.3x |
-| Business | **$0.19** | $0.291 | 1.5x |
-
-## 2. The one-line switch
-
-```diff
--run = client.actor("clockworks/tiktok-scraper").call(run_input=run_input)
-+run = client.actor("deepmine/tiktok-scraper").call(run_input=run_input)
+run_input = {
+    "hashtags": [
+        "booktok"
+    ],
+    "resultsPerPage": 50,
+    "oldestPostDateUnified": "30 days"
+}
+run = client.actor(ACTOR).call(run_input=run_input, max_total_charge_usd=Decimal("0.10"))
+for item in client.dataset(run.default_dataset_id).iterate_items():
+    print(item)
 ```
 
-Keep your clockworks input JSON. These clockworks names are fields on the live deepmine input form: `profiles`, `hashtags`, `searchQueries`, `postURLs`, `resultsPerPage`, `profileScrapeSections`, `profileSorting`, `excludePinnedPosts`, `oldestPostDateUnified`, `newestPostDate`, `leastDiggs`, `mostDiggs`, `videoSearchSorting`, `videoSearchDateFilter`.
+**JavaScript** (`npm install apify-client`, save as `switch.mjs`)
 
-The rest of the clockworks form is read too: `commentsPerPost` and `topLevelCommentsPerPost` add up to 500 public comments per video, `proxyCountryCode` sets the Apify Proxy country, `downloadSubtitlesOptions` adds TikTok's own subtitle tracks, and switches for things this Actor does not do (listed in section 4) are accepted and named in the run log, so a saved task never fails on them.
+```javascript
+import { ApifyClient } from 'apify-client';
 
-**API Dojo inputs work the same way.** Change only the Actor ID:
+const client = new ApifyClient({ token: process.env.APIFY_TOKEN });
+// const ACTOR = 'clockworks/tiktok-scraper'; // before
+const ACTOR = 'deepmine/tiktok-scraper';
 
-| Replace this Actor ID | With | Inputs read as-is |
-|---|---|---|
-| `apidojo/tiktok-scraper` | `deepmine/tiktok-scraper` | `keywords`, `startUrls`, `sortType`, `dateRange`, `location`, `maxItems` |
-| `apidojo/tiktok-scraper` (keyword search jobs) | `deepmine/tiktok-search-api` | `keywords`, `hashtags`, `startUrls`, `sortType`, `dateRange`, `resultsPerPage`, `maxItems` |
-| `apidojo/tiktok-profile-scraper` | `deepmine/tiktok-scraper` | `usernames`, `maxPostsPerProfile`, `profileSorting`, `until`, `since`, `excludePinnedPosts` |
-| `clockworks/tiktok-scraper` (keyword or creator search jobs) | `deepmine/tiktok-search-api` | `searchQueries`, `hashtags`, `resultsPerPage`, `videoSearchSorting`, `videoSearchDateFilter`, `searchSection` set to `/user`, `maxProfilesPerQuery` |
+const input = {
+  "hashtags": [
+    "booktok"
+  ],
+  "resultsPerPage": 50,
+  "oldestPostDateUnified": "30 days"
+};
+const run = await client.actor(ACTOR).call(input, { maxTotalChargeUsd: 0.1 });
+const { items } = await client.dataset(run.defaultDatasetId).listItems();
+console.log(items);
+```
 
-On API Dojo jobs, `maxItems` caps the whole run, so add `resultsPerPage` when every source must deliver. API Dojo jobs return deepmine rows. Custom JavaScript (`customMapFunction`) does not run here.
-
-When your input uses clockworks names, every row also carries the clockworks output keys (`authorMeta`, `musicMeta`, `videoMeta`, `diggCount`, `playCount`, `webVideoUrl`, `createTimeISO` and more) next to this Actor's own fields.
-
-The free [apify-drop-in-migrator](../README.md) prints the translated input if you prefer the new names:
+**curl** (waits up to 5 minutes, then prints the rows)
 
 ```bash
-node migrate.mjs clockworks/tiktok-scraper '{"hashtags":["booktok"],"resultsPerPage":50,"oldestPostDateUnified":"7 days","leastDiggs":1000}'
+curl -sS -X POST "https://api.apify.com/v2/acts/deepmine~tiktok-scraper/run-sync-get-dataset-items?maxTotalChargeUsd=0.10" \
+  -H "Authorization: Bearer $APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"hashtags": ["booktok"], "resultsPerPage": 50, "oldestPostDateUnified": "30 days"}'
 ```
 
-## 3. Included in the video price, $0 extra
+For longer runs, start the Actor without waiting and read the dataset when it finishes. The permanent ID `vWLDh80tLmggRWba3` works anywhere the name does.
 
-| What you get | What clockworks charges for it (Starter / Business, per 1,000) |
+## n8n
+
+Already using an HTTP Request node? Replace the Actor name in its URL. Starting fresh? Copy this node, click the n8n canvas and paste. Then pick a **Bearer Auth** credential that holds your Apify token.
+
+```json
+{
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deepmine~tiktok-scraper/run-sync-get-dataset-items?timeout=240&maxTotalChargeUsd=0.10",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"hashtags\": [\"booktok\"], \"resultsPerPage\": 50, \"oldestPostDateUnified\": \"30 days\"}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "name": "Get videos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ]
+    }
+  ],
+  "connections": {}
+}
+```
+
+Each row arrives as its own n8n item. For full workflows with Google Sheets and Slack, see the [n8n templates](https://github.com/Preternix/apify-n8n-templates).
+
+## Make
+
+Use the **HTTP: Make a request** module:
+
+| Field | Value |
 |---|---|
-| Date filters (posted after, posted before) | $1.00 / $0.60 per video |
-| Like filters (minimum and maximum likes) | $1.00 / $0.60 per video |
-| Search sorting (most recent, most views, most likes) | $1.00 / $0.60 per video |
-| Proxy country | $1.00 / $0.60 per video |
-| Up to 500 public comments per video, inside the video row | $1.00 / $0.50 per comment |
+| URL | `https://api.apify.com/v2/acts/deepmine~tiktok-scraper/run-sync-get-dataset-items?timeout=280&maxTotalChargeUsd=0.10` |
+| Method | POST |
+| Headers | `Authorization` with the value `Bearer YOUR_APIFY_TOKEN` |
+| Body type and content type | Raw, JSON (application/json) |
+| Request content | The JSON input from the curl example |
+| Parse response | Yes |
+| Timeout | 300 |
 
-**deepmine/tiktok-search-api** adds, free: related searches when a keyword runs out (TikTok stops one search at about 140 videos), one video per creator or a per-creator cap, exact-hashtag matching, photo posts, and plain-text captions from TikTok's own caption files. Videos it leaves out are not charged.
+Add an **Iterator** on `Data` to handle one row at a time.
 
-Both default to 512 MB.
+## MCP for Claude, Cursor and other AI tools
 
-## 4. What it does not do
+Apify hosts an MCP server that offers any Actor as a tool. Add this to your client's MCP settings and sign in to Apify when it asks:
 
-- No video, cover, avatar, music cover or slideshow file downloads.
-- No follower or following lists, related videos or related search words.
-- No AI video descriptions, AI summaries or audio transcription. Captions are TikTok's own tracks only.
-- "Posted before" applies to profiles. Search results take a posted-within window instead.
+```json
+{
+  "mcpServers": {
+    "apify": {
+      "type": "http",
+      "url": "https://mcp.apify.com/?tools=deepmine/tiktok-scraper,deepmine/tiktok-search-api,deepmine/tiktok-comments-scraper"
+    }
+  }
+}
+```
 
-## 5. Check it yourself
+Or run the Preternix server on your own machine. Its `tiktok_scrape` tool covers this job, and it caps each call at $1 by default:
 
-- Store pages: [deepmine/tiktok-scraper](https://apify.com/deepmine/tiktok-scraper), [deepmine/tiktok-search-api](https://apify.com/deepmine/tiktok-search-api), [clockworks/tiktok-scraper](https://apify.com/clockworks/tiktok-scraper), Pricing tab.
-- clockworks sets a $0.50 minimum spending limit per run. Here a run can be capped at any amount with `maxTotalChargeUsd`.
+```json
+{
+  "mcpServers": {
+    "preternix": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@preternix/apify-mcp@1.0.1"
+      ],
+      "env": {
+        "APIFY_TOKEN": "YOUR_APIFY_TOKEN"
+      }
+    }
+  }
+}
+```
+
+## What comes back
+
+A real row from our December 2026 tests. One video in our own column names, trimmed to 12 fields. With a Clockworks input like the one above, the rows also use Clockworks column names such as `playCount`, `diggCount` and `authorMeta`. Set `outputFormat` to `native` for the names shown here.
+
+```json
+{
+  "url": "https://www.tiktok.com/@espn/video/7721083158543830286",
+  "caption": "#cfp #cfplayoff #football #touchdown",
+  "creator": "espn",
+  "creatorVerified": true,
+  "plays": 19200,
+  "likes": 379,
+  "comments": 8,
+  "shares": 4,
+  "saves": 10,
+  "followers": 62491223,
+  "durationSeconds": 20,
+  "postedAt": "2026-12-19T18:26:27Z"
+}
+```
+
+## What stays and what changes
+
+**Your input stays.** `hashtags`, `profiles`, `searchQueries`, `postURLs`, `resultsPerPage`, date and like filters are read as they are.
+
+- **Filters are free.** Clockworks adds $1.00 (Starter) or $0.60 (Business) per 1,000 videos for each date filter, popularity filter or search sort.
+- **Captions, not speech-to-text.** `includeSubtitles` returns the captions TikTok already has at no extra charge. Videos without captions get no transcript.
+- **`hashtags` is a plain list of tags.** Clockworks returns an object per tag, so check code that reads them.
+- **AI descriptions and summaries are not offered.**
+
+## Speed
+
+- 2 videos each from 4 profiles: 2.8 s against 17.3 s for 8 rows, 6.2x faster, on an earlier release of ours.
+
+These are small single runs, so treat a gap under 2x as a tie.
+
+Both sides ran on Apify between December 19 and 21, 2026.
+Every test we publish, including the ones we lost, is on the [comparison page](https://preternix.com/benchmarks/#speed-tests).
+
+## Other TikTok jobs you can switch
+
+USD per 1,000 rows, Starter / Business.
+
+| Job | From | To | Input |
+|---|---|---|---|
+| Keyword search | `clockworks/tiktok-scraper` $3.00 / $1.70 | [`deepmine/tiktok-search-api`](https://apify.com/deepmine/tiktok-search-api) **$0.15 / $0.12** | `searchQueries` is read as it is; our own name is `keywords` |
+| Comments | `clockworks/tiktok-comments-scraper` $1.00 / $0.50 | [`deepmine/tiktok-comments-scraper`](https://apify.com/deepmine/tiktok-comments-scraper) **$0.15 / $0.10** | `postURLs` and `commentsPerPost` are read as they are |
+
+## Coming from another Actor
+
+USD per 1,000 rows, Starter / Business.
+
+| From | Price | To | Price | Read as it is |
+|---|---:|---|---:|---|
+| `apidojo/tiktok-scraper` | $0.297 / $0.291 | `deepmine/tiktok-scraper` | **$0.17 / $0.15** | `keywords`, `startUrls`, `sortType`, `dateRange`, `location`, `maxItems` |
+| `apidojo/tiktok-scraper` | $0.297 / $0.291 | `deepmine/tiktok-search-api` | **$0.15 / $0.12** | Keyword search jobs: `keywords`, `hashtags`, `startUrls`, `sortType`, `dateRange`, `resultsPerPage`, `maxItems` |
+| `apidojo/tiktok-profile-scraper` | $0.297 / $0.291 | `deepmine/tiktok-scraper` | **$0.17 / $0.15** | `usernames`, `maxPostsPerProfile`, `profileSorting`, `until`, `since`, `excludePinnedPosts` |
+
+On API Dojo jobs, `maxItems` caps the whole run, so add `resultsPerPage` when every source must deliver. Custom JavaScript (`customMapFunction`) does not run here.
+
+## Switch safely
+
+1. Take a saved input and lower the limit to 50 rows.
+2. Run both Actors with a spend cap. Clockworks refuses a spend cap below $0.50, so set at least that on its side of the test.
+3. Compare the columns your code reads, the number of rows and the two bills.
+4. Change the Actor ID in your schedule, n8n, Make or code. Keep the old ID in a comment so you can go back.
+
+Moving more than 100,000 rows a month? Email enterprise@preternix.com and we will run the side-by-side test on your input.
 
 ---
 

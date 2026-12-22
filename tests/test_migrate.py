@@ -14,7 +14,7 @@ import migrate  # noqa: E402
 
 class TestMigratePython(unittest.TestCase):
     def test_catalog_completeness(self):
-        self.assertEqual(migrate.PRICE_VERIFIED_DATE, "2026-12-13")
+        self.assertEqual(migrate.PRICE_VERIFIED_DATE, "2026-12-21")
         self.assertEqual(len(migrate.MIGRATION_MAP), 36)
         self.assertEqual(len(migrate.DROP_IN), 36)
         for source, spec in migrate.MIGRATION_MAP.items():
@@ -62,8 +62,8 @@ class TestMigratePython(unittest.TestCase):
         )
         self.assertEqual(result["pricing"]["currentFreePer1k"], 2.6)
         self.assertEqual(result["pricing"]["currentBusinessPer1k"], 1.0)
-        self.assertEqual(result["pricing"]["targetFreePer1k"], 0.69)
-        self.assertEqual(result["pricing"]["targetBusinessPer1k"], 0.39)
+        self.assertEqual(result["pricing"]["targetFreePer1k"], 0.08)
+        self.assertEqual(result["pricing"]["targetBusinessPer1k"], 0.08)
         self.assertEqual(len(result["warnings"]), 1)
 
     def test_big6_translations(self):
@@ -241,10 +241,10 @@ class TestMigratePython(unittest.TestCase):
     def test_estimate_savings(self):
         est = migrate.estimate_savings("apify/instagram-reel-scraper", 100_000, "business")
         self.assertEqual(est["currentMonthlyUsd"], 100.0)
-        self.assertEqual(est["targetMonthlyUsd"], 39.0)
-        self.assertEqual(est["monthlySavingsUsd"], 61.0)
-        self.assertEqual(est["annualSavingsUsd"], 732.0)
-        self.assertEqual(est["savingsPct"], 61.0)
+        self.assertEqual(est["targetMonthlyUsd"], 8.0)
+        self.assertEqual(est["monthlySavingsUsd"], 92.0)
+        self.assertEqual(est["annualSavingsUsd"], 1104.0)
+        self.assertEqual(est["savingsPct"], 92.0)
 
         est_yt = migrate.estimate_savings("starvibe/youtube-video-transcript", 1_000_000, "business")
         self.assertEqual(est_yt["monthlySavingsUsd"], 4710.0)

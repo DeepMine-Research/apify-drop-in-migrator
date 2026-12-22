@@ -19,7 +19,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
 test('catalog covers all 36 legacy Actors with verified Dec 13 2026 date', () => {
-  assert.equal(PRICE_VERIFIED_DATE, '2026-12-13');
+  assert.equal(PRICE_VERIFIED_DATE, '2026-12-21');
   assert.equal(Object.keys(MIGRATION_MAP).length, 36);
   assert.equal(Object.keys(DROP_IN).length, 36);
 
@@ -72,8 +72,8 @@ test('Instagram Reels migrates cleanly with verified $2.60 / $1.00 pricing', () 
   });
   assert.equal(result.pricing.currentFreePer1k, 2.6);
   assert.equal(result.pricing.currentBusinessPer1k, 1.0);
-  assert.equal(result.pricing.targetFreePer1k, 0.69);
-  assert.equal(result.pricing.targetBusinessPer1k, 0.39);
+  assert.equal(result.pricing.targetFreePer1k, 0.08);
+  assert.equal(result.pricing.targetBusinessPer1k, 0.08);
   assert.equal(result.warnings.length, 1);
 });
 
@@ -422,10 +422,10 @@ test('unknown Actor passes through without throwing', () => {
 test('estimateSavings computes accurate Business and Free savings', () => {
   const reels = estimateSavings('apify/instagram-reel-scraper', 100_000, 'business');
   assert.equal(reels.currentMonthlyUsd, 100);
-  assert.equal(reels.targetMonthlyUsd, 39);
-  assert.equal(reels.monthlySavingsUsd, 61);
-  assert.equal(reels.annualSavingsUsd, 732);
-  assert.equal(reels.savingsPct, 61);
+  assert.equal(reels.targetMonthlyUsd, 8);
+  assert.equal(reels.monthlySavingsUsd, 92);
+  assert.equal(reels.annualSavingsUsd, 1104);
+  assert.equal(reels.savingsPct, 92);
 
   const maps = estimateSavings('compass/crawler-google-places', 1_000_000, 'business');
   assert.equal(maps.currentMonthlyUsd, 1500);
@@ -465,7 +465,7 @@ test('hot-swap mappings for Kai, API Dojo, Valig, Trudax and Automation Lab pass
     assert.equal(job.matched, true, source);
     assert.equal(job.actorId, target, source);
     assert.deepEqual(job.input, input, `${source} input should pass through unchanged`);
-    assert.equal(job.pricing.verifiedDate, '2026-12-13');
+    assert.equal(job.pricing.verifiedDate, '2026-12-21');
   }
 
   const reddit = migrateJob('trudax/reddit-scraper-lite', { searches: ['crm software'], maxItems: 20, sessionToken: 'secret' });
@@ -493,7 +493,7 @@ test('target option selects a listed alternative drop-in and rejects unknown one
   assert.equal(search.actorId, 'deepmine/tiktok-search-api');
   assert.deepEqual(search.input, { searchQueries: ['street food'], resultsPerPage: 20 });
   assert.equal(search.pricing.currentBusinessPer1k, 1.7);
-  assert.equal(search.pricing.targetBusinessPer1k, 0.17);
+  assert.equal(search.pricing.targetBusinessPer1k, 0.12);
   assert.deepEqual(search.alternatives, ['deepmine/tiktok-scraper']);
 
   const fb = migrateJob('apify/facebook-posts-scraper', { startUrls: [{ url: 'https://www.facebook.com/nasa' }] }, { target: 'deepmine~facebook-scraper' });
