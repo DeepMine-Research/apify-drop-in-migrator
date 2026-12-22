@@ -307,6 +307,38 @@ class TestMigratePython(unittest.TestCase):
         self.assertEqual(cli.returncode, 1)
         self.assertIn("not a listed drop-in", cli.stderr)
 
+    def test_run_migrated_reads_the_run_of_apify_client_3_and_2(self):
+        class Run:  # apify-client 3: fields are attributes, run["..."] is a TypeError
+            status = "SUCCEEDED"
+            default_dataset_id = "dataset1"
+
+        class Client:
+            def __init__(self, run):
+                self.run, self.read, self.calls = run, [], []
+
+            def actor(self, actor_id):
+                self.calls.append(actor_id)
+                return self
+
+            def call(self, *, run_input, max_total_charge_usd):
+                self.calls.append((run_input, max_total_charge_usd))
+                return self.run
+
+            def dataset(self, dataset_id):
+                self.read.append(dataset_id)
+                return self
+
+            def list_items(self):
+                return type("Page", (), {"items": [{"id": 1}, {"id": 2}]})()
+
+        for run in (Run(), {"status": "SUCCEEDED", "defaultDatasetId": "dataset1"}):
+            client = Client(run)
+            result = migrate.run_migrated(client, "apify/instagram-reel-scraper", {"username": ["natgeo"]})
+            self.assertEqual(client.calls[0], "deepmine/instagram-reels-scraper")
+            self.assertEqual(client.calls[1], ({"profiles": ["natgeo"]}, migrate.Decimal("0.5")))
+            self.assertEqual(client.read, ["dataset1"])
+            self.assertEqual((result["status"], result["datasetId"], len(result["items"])), ("SUCCEEDED", "dataset1", 2))
+
     def test_cli_and_js_parity(self):
         cases = [
             ("apify/instagram-reel-scraper", {"username": ["natgeo"], "resultsLimit": 20, "includeDownloadedVideo": True}),

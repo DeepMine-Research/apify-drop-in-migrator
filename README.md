@@ -204,7 +204,7 @@ console.log(`${migrated.actorId}: ${items.length} items`);
 ### 3. Python 1-Line Swap
 
 ```bash
-pip install apify-client
+pip install "apify-client>=3"
 ```
 
 ```python

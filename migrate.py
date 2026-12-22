@@ -763,6 +763,11 @@ def estimate_savings(
     }
 
 
+def _run_field(run: Any, attribute: str, key: str) -> Any:
+    """apify-client 3 returns a run object, apify-client 2 a dict."""
+    return run[key] if isinstance(run, dict) else getattr(run, attribute)
+
+
 def run_migrated(
     client: Any,
     actor_id: str,
@@ -777,11 +782,12 @@ def run_migrated(
         run_input=job["input"],
         max_total_charge_usd=max_total_charge_usd,
     )
-    items = client.dataset(run["defaultDatasetId"]).list_items().items
+    dataset_id = _run_field(run, "default_dataset_id", "defaultDatasetId")
+    items = client.dataset(dataset_id).list_items().items
     return {
         "actorId": job["actorId"],
-        "status": run["status"],
-        "datasetId": run["defaultDatasetId"],
+        "status": _run_field(run, "status", "status"),
+        "datasetId": dataset_id,
         "warnings": job["warnings"],
         "items": items,
     }
