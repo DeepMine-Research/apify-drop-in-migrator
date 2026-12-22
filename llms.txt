@@ -71,6 +71,7 @@ Same-plan prices, one-line switches in Python, JavaScript and curl, n8n, Make an
 - Facebook and Meta Ad Library (from apify/facebook-ads-scraper, curious_coder/facebook-ads-library-scraper, apify/facebook-posts-scraper, apify/facebook-pages-scraper, apify/facebook-comments-scraper): https://github.com/DeepMine-Research/apify-drop-in-migrator/blob/main/switch-guides/facebook-meta.md
 - Amazon (from junglee/Amazon-crawler, junglee/amazon-bestsellers): https://github.com/DeepMine-Research/apify-drop-in-migrator/blob/main/switch-guides/amazon.md
 - LinkedIn and Indeed jobs (from curious_coder, valig, kaix, misceres): https://github.com/DeepMine-Research/apify-drop-in-migrator/blob/main/switch-guides/jobs-linkedin-indeed.md
+- LinkedIn jobs, companies and profiles (from curious_coder, harvestapi): https://github.com/DeepMine-Research/apify-drop-in-migrator/blob/main/switch-guides/linkedin.md
 - TikTok and TikTok Search (from clockworks, apidojo): https://github.com/DeepMine-Research/apify-drop-in-migrator/blob/main/switch-guides/tiktok.md
 - Instagram and Instagram Reels Search (from apify/instagram-scraper, apify/instagram-profile-scraper, apify/instagram-reel-scraper, apidojo/instagram-scraper): https://github.com/DeepMine-Research/apify-drop-in-migrator/blob/main/switch-guides/instagram.md
 - Reddit (from trudax, automation-lab, harshmaur, fatihtahta, apify Reddit scrapers): https://github.com/DeepMine-Research/apify-drop-in-migrator/blob/main/switch-guides/reddit.md

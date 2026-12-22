@@ -14,6 +14,7 @@ Prices are public Apify Store list prices per 1,000 rows, checked December 21, 2
 | [Reddit](reddit.md) | `automation-lab/reddit-scraper` | `deepmine/reddit-scraper` | $1.00 / $0.60 | **$0.07 / $0.05** |
 | [Amazon](amazon.md) | `junglee/Amazon-crawler` | `deepmine/amazon-scraper` | $4.00 / $3.00 | **$0.25 / $0.19** |
 | [Indeed and LinkedIn jobs](jobs-linkedin-indeed.md) | `misceres/indeed-scraper` | `deepmine/indeed-jobs` | $5.00 / $3.00 | **$0.042 / $0.032** |
+| [LinkedIn](linkedin.md) | `curious_coder/linkedin-jobs-scraper` | `deepmine/linkedin-jobs-search` | $1.00 / $1.00 | $0.055 / $0.049 |
 
 The guides also cover the other Actors people switch from: Kai and Lukas Krivka for Google Maps, API Dojo for TikTok, YouTube and Instagram, Curious Coder for Meta ads, and Trudax, Harshmaur, Fatih Tahta and Apify for Reddit. Every price on all four plans is in the [live price table](price-table.md), with the pricing events each number is built from. Where another Actor lists lower, the table says so.
 
