@@ -1,6 +1,6 @@
 # Clockworks TikTok Scraper alternative: switch and save 91%
 
-Change the Actor ID from `clockworks/tiktok-scraper` to `deepmine/tiktok-scraper` and keep your input. 100,000 videos drop from $170 to **$15** on the Apify Business plan, and from $300 to **$17** on Starter. Prices are Apify Store list prices from December 21, 2026.
+Change the Actor ID from `clockworks/tiktok-scraper` to `deepmine/tiktok-scraper` and keep your input. 100,000 videos drop from $170 to **$15** on the Apify Business plan, and from $300 to **$17** on Starter. Prices are Apify Store list prices from December 24, 2026.
 
 [Cost](#cost-per-100000-rows) | [Code](#change-one-line) | [n8n](#n8n) | [Make](#make) | [MCP](#mcp-for-claude-cursor-and-other-ai-tools) | [Output](#what-comes-back) | [Differences](#what-stays-and-what-changes)
 

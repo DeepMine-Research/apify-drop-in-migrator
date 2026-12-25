@@ -1,6 +1,6 @@
 # Jobs (no login): switch LinkedIn and Indeed job feeds to deepmine/linkedin-jobs-search and deepmine/indeed-jobs
 
-List prices on Apify Store, checked December 21, 2026 (UTC). Every row compares the same Apify plan on both sides. Prices are per 1,000 jobs. Neither deepmine Actor has a start fee. Start fees of the other Actors are left out of the tables and covered in section 1.
+List prices on Apify Store, checked December 24, 2026 (UTC). Every row compares the same Apify plan on both sides. Prices are per 1,000 jobs. Neither deepmine Actor has a start fee. Start fees of the other Actors are left out of the tables and covered in section 1.
 
 Both deepmine Actors read public job listings. No LinkedIn or Indeed account, cookies or login.
 

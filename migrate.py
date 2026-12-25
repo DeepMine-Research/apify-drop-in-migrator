@@ -5,7 +5,7 @@ Translate legacy Apify Actor IDs and input JSON payloads into drop-in
 Preternix (deepmine/*) Actors across Instagram, Google Maps, TikTok,
 Facebook/Meta, YouTube, LinkedIn, and Reddit.
 
-Verified Store list prices: December 21, 2026 (USD per 1,000 results, base tier).
+Verified Store list prices: December 24, 2026 (USD per 1,000 results, base tier).
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import sys
 from decimal import Decimal
 from typing import Any, Callable
 
-PRICE_VERIFIED_DATE = "2026-12-21"
+PRICE_VERIFIED_DATE = "2026-12-24"
 
 
 def _to_string_array(value: Any) -> list[str]:

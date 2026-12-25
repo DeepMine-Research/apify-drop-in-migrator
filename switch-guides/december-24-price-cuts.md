@@ -22,7 +22,7 @@
 | [`deepmine/linkedin-company-jobs-scraper`](https://apify.com/deepmine/linkedin-company-jobs-scraper), jobs | $0.39 / $0.39 / $0.33 / $0.29 | **$0.16 / $0.16 / $0.14 / $0.12** | `curious_coder/linkedin-jobs-scraper`: 6.2x |
 | [`deepmine/linkedin-job-details-scraper`](https://apify.com/deepmine/linkedin-job-details-scraper), jobs | $0.39 / $0.39 / $0.33 / $0.29 | **$0.15 / $0.15 / $0.13 / $0.115** | `curious_coder/linkedin-jobs-scraper`: 6.6x |
 | [`deepmine/linkedin-company-pages`](https://apify.com/deepmine/linkedin-company-pages), companies | $1.39 / $1.39 / $1.19 / $0.99 | **$0.40 / $0.40 / $0.34 / $0.29** | `harvestapi/linkedin-company`: 8.6x |
-| [`deepmine/linkedin-company-search`](https://apify.com/deepmine/linkedin-company-search), companies | $1.39 / $1.39 / $1.19 / $0.99 | **$0.69 / $0.69 / $0.59 / $0.49** | `harvestapi/linkedin-company-search`: 5x |
+| [`deepmine/linkedin-company-search`](https://apify.com/deepmine/linkedin-company-search), companies with full details | $1.39 / $1.39 / $1.19 / $0.99 | **$0.69 / $0.69 / $0.59 / $0.49** | `harvestapi/linkedin-company-search`: 5x against its full company row, 2x against its short one |
 | [`deepmine/linkedin-company-posts`](https://apify.com/deepmine/linkedin-company-posts), posts | $0.66 / $0.66 / $0.59 / $0.45 | **$0.35 / $0.35 / $0.30 / $0.25** | `harvestapi/linkedin-company-posts`: 5.7x |
 | [`deepmine/linkedin-post-search`](https://apify.com/deepmine/linkedin-post-search), posts | $0.49 / $0.49 / $0.39 / $0.29 | **$0.32 / $0.25 / $0.24 / $0.23** | `harvestapi/linkedin-post-search`: 6.2x |
 
@@ -41,9 +41,9 @@ Cheaper is the smallest gap over the four plans, rounded down, start fees and ad
 |---|---|---|---:|---:|---|
 | LinkedIn jobs by keyword | `valig/linkedin-jobs-scraper` | [`deepmine/linkedin-jobs-search`](https://apify.com/deepmine/linkedin-jobs-search) | $0.36 to **$0.055** | $0.28 to **$0.049** | `keywords`, `location`, `datePosted`, `companyName`, `limit` and 7 more are read as they are |
 | LinkedIn jobs at companies you name | `valig/linkedin-jobs-scraper` | [`deepmine/linkedin-company-jobs-scraper`](https://apify.com/deepmine/linkedin-company-jobs-scraper) | $0.36 to **$0.16** | $0.28 to **$0.12** | Put the names or IDs from `companyName` and `companyId` into `companies`. `limit` keeps its name |
-| Glassdoor jobs | `valig/glassdoor-jobs-scraper` | [`deepmine/glassdoor-jobs`](https://apify.com/deepmine/glassdoor-jobs) | $0.36 to **$0.042** | $0.28 to **$0.035** | Own names: `keywords`, `location`, `postedWithin` and `maxResults` |
-| Indeed jobs | `valig/indeed-jobs-scraper` | [`deepmine/indeed-jobs`](https://apify.com/deepmine/indeed-jobs) | $0.09 to **$0.042** | $0.07 to **$0.032** | Own names: `keywords`, `location`, `postedWithin` and `maxResults` |
-| Naukri jobs | `valig/naukri-jobs-scraper` | [`deepmine/naukri-jobs-scraper`](https://apify.com/deepmine/naukri-jobs-scraper) | $0.36 to **$0.179** | $0.28 to **$0.139** | Own names: `keywords`, `locations`, `postedWithin` and `maxResults` |
+| Glassdoor jobs | `valig/glassdoor-jobs-scraper` | [`deepmine/glassdoor-jobs`](https://apify.com/deepmine/glassdoor-jobs) | $0.36 to **$0.042** | $0.28 to **$0.035** | Use our field names: `keywords`, `location`, `postedWithin` and `maxResults` |
+| Indeed jobs | `valig/indeed-jobs-scraper` | [`deepmine/indeed-jobs`](https://apify.com/deepmine/indeed-jobs) | $0.09 to **$0.042** | $0.07 to **$0.032** | Use our field names: `keywords`, `location`, `postedWithin` and `maxResults` |
+| Naukri jobs | `valig/naukri-jobs-scraper` | [`deepmine/naukri-jobs-scraper`](https://apify.com/deepmine/naukri-jobs-scraper) | $0.36 to **$0.179** | $0.28 to **$0.139** | Use our field names: `keywords`, `locations`, `postedWithin` and `maxResults` |
 
 What you give up:
 
@@ -65,10 +65,10 @@ Full comparison: [preternix.com/alternatives/valig](https://preternix.com/altern
 |---|---|---|---:|---:|---|
 | TikTok Shop products with 7 and 28 day sales | `lergassy/tiktok-shop-top-products-scraper` | [`deepmine/tiktok-shop-scraper`](https://apify.com/deepmine/tiktok-shop-scraper) | $3.00 to **$0.69** | $3.00 to **$0.49** | `keywords`, `country`, `maxResultsPerSource`, `minPrice` and `maxPrice` are read as they are |
 | TikTok Shop best sellers of a niche | `lergassy/tiktok-shop-top-products-scraper` | [`deepmine/tiktok-shop-winning-products`](https://apify.com/deepmine/tiktok-shop-winning-products) | $3.00 to **$0.99** | $3.00 to **$0.69** | `keywords` keeps its name. `maxResults` counts for the whole list |
-| TikTok Shop products by keyword or link | `lergassy/tiktok-shop-scraper` | [`deepmine/tiktok-shop-search-pro`](https://apify.com/deepmine/tiktok-shop-search-pro) | $3.60 to **$0.39** | $2.80 to **$0.27** | Own names: `queries`, `productUrls` and `maxResultsPerQuery` |
+| TikTok Shop products by keyword or link | `lergassy/tiktok-shop-scraper` | [`deepmine/tiktok-shop-search-pro`](https://apify.com/deepmine/tiktok-shop-search-pro) | $3.60 to **$0.39** | $2.80 to **$0.27** | Use our field names: `queries`, `productUrls` and `maxResultsPerQuery`. `country` becomes `region`, every market but GB |
 | Threads posts | `lergassy/threads-scraper` | [`deepmine/threads-scraper`](https://apify.com/deepmine/threads-scraper) | $1.80 to **$0.13** | $1.40 to **$0.11** | `mode`, usernames, search terms and post links are read |
-| YouTube comments | `lergassy/youtube-comments-scraper` | [`deepmine/youtube-comments-scraper`](https://apify.com/deepmine/youtube-comments-scraper) | $0.45 to **$0.10** | $0.35 to **$0.06** | Own names: `startUrls` and `maxComments` |
-| LinkedIn profiles | `lergassy/linkedin-profile-scraper` | [`deepmine/linkedin-profile-scraper`](https://apify.com/deepmine/linkedin-profile-scraper) | $3.00 to **$0.29** | $3.00 to **$0.29** | Own names: `urls` |
+| YouTube comments | `lergassy/youtube-comments-scraper` | [`deepmine/youtube-comments-scraper`](https://apify.com/deepmine/youtube-comments-scraper) | $0.45 to **$0.10** | $0.35 to **$0.06** | Use our field names: `startUrls` and `maxComments` |
+| LinkedIn profiles | `lergassy/linkedin-profile-scraper` | [`deepmine/linkedin-profile-scraper`](https://apify.com/deepmine/linkedin-profile-scraper) | $3.00 to **$0.29** | $3.00 to **$0.29** | `profileUrls` keeps its name |
 
 What you give up:
 
@@ -157,8 +157,8 @@ Full comparison: [preternix.com/alternatives/maximedupre](https://preternix.com/
 | Reddit posts | `automation-lab/reddit-scraper` | [`deepmine/reddit-scraper`](https://apify.com/deepmine/reddit-scraper) | $1.00 to **$0.07** | $0.60 to **$0.05** | `urls`, `searchQueries`, `searchSubreddit`, `timeFilter` and `maxPostsPerSource` are read as they are |
 | Reddit keyword search | `automation-lab/reddit-scraper` | [`deepmine/reddit-search-scraper`](https://apify.com/deepmine/reddit-search-scraper) | $1.00 to **$0.07** | $0.60 to **$0.05** | `searchQueries`, `searchSubreddit`, `sort` and `timeFilter` are read as they are |
 | Reddit comment threads | `automation-lab/reddit-scraper` | [`deepmine/reddit-comments-scraper`](https://apify.com/deepmine/reddit-comments-scraper) | $0.65 to **$0.15** | $0.39 to **$0.12** | Put post links in `startUrls`. `maxCommentsPerPost` and `commentDepth` keep their names |
-| LinkedIn company posts | `automation-lab/linkedin-company-posts-scraper` | [`deepmine/linkedin-company-posts`](https://apify.com/deepmine/linkedin-company-posts) | $0.90 to **$0.35** | $0.50 to **$0.25** | Own names: `companies` and `maxPostsPerCompany` |
-| LinkedIn company employees | `automation-lab/linkedin-company-employees-scraper` | [`deepmine/linkedin-company-employees`](https://apify.com/deepmine/linkedin-company-employees) | $3.50 to **$0.95** | $2.80 to **$0.65** | Own names: `companies`, `jobTitles` and `locations` |
+| LinkedIn company posts | `automation-lab/linkedin-company-posts-scraper` | [`deepmine/linkedin-company-posts`](https://apify.com/deepmine/linkedin-company-posts) | $0.90 to **$0.35** | $0.50 to **$0.25** | Use our field names: `companies` and `maxPostsPerCompany` |
+| LinkedIn company employees | `automation-lab/linkedin-company-employees-scraper` | [`deepmine/linkedin-company-employees`](https://apify.com/deepmine/linkedin-company-employees) | $3.50 to **$0.95** | $2.80 to **$0.65** | Use our field names: `companies`, `jobTitles` and `locations` |
 
 What you give up:
 

@@ -14,7 +14,7 @@ import migrate  # noqa: E402
 
 class TestMigratePython(unittest.TestCase):
     def test_catalog_completeness(self):
-        self.assertEqual(migrate.PRICE_VERIFIED_DATE, "2026-12-21")
+        self.assertEqual(migrate.PRICE_VERIFIED_DATE, "2026-12-24")
         self.assertEqual(len(migrate.MIGRATION_MAP), 36)
         self.assertEqual(len(migrate.DROP_IN), 36)
         for source, spec in migrate.MIGRATION_MAP.items():

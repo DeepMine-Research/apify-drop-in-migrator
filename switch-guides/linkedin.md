@@ -1,6 +1,6 @@
 # Switch from Curious Coder LinkedIn Jobs Scraper
 
-Change the Actor ID from `curious_coder/linkedin-jobs-scraper` to `deepmine/linkedin-jobs-search` and keep your input. Prices are Apify Store list prices from December 21, 2026.
+Change the Actor ID from `curious_coder/linkedin-jobs-scraper` to `deepmine/linkedin-jobs-search` and keep your input. Prices are Apify Store list prices from December 24, 2026.
 
 [Cost](#cost-per-100000-rows) | [Code](#change-one-line) | [n8n](#n8n) | [Make](#make) | [MCP](#mcp-for-claude-cursor-and-other-ai-tools) | [Output](#what-comes-back) | [Differences](#what-stays-and-what-changes)
 

@@ -12,7 +12,7 @@ Five production-ready n8n workflows powered by Preternix (`deepmine/*`) Apify Ac
 | 4 | [YouTube Transcript AI Summarizer](./youtube-transcript-ai-pipeline.json) | [`deepmine/youtube-transcript-scraper`](https://apify.com/deepmine/youtube-transcript-scraper) | Mondays 06:00 UTC | `$0.25` | **$0.39 / $0.29** | [Creator Portal Pack](./youtube-transcript-ai-pipeline.md) |
 | 5 | [TikTok Viral Trend Tracker](./tiktok-viral-trend-tracker.json) | [`deepmine/tiktok-scraper`](https://apify.com/deepmine/tiktok-scraper) | Every 6 hours | `$0.50` | **$0.17 / $0.15** | [Creator Portal Pack](./tiktok-viral-trend-tracker.md) |
 
-All prices above are verified Apify Store list prices as of December 21, 2026 ($0 start fee across every Actor).
+All prices above are verified Apify Store list prices as of December 24, 2026 ($0 start fee across every Actor).
 
 Thirteen more ready-to-import workflows live in [Preternix/apify-n8n-templates](https://github.com/Preternix/apify-n8n-templates).
 

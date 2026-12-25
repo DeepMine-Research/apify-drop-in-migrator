@@ -1,6 +1,6 @@
 # Junglee Amazon Crawler alternative: switch and save 93%
 
-Change the Actor ID from `junglee/Amazon-crawler` to `deepmine/amazon-scraper` and keep your input. 100,000 products drop from $300 to **$19** on the Apify Business plan, and from $400 to **$25** on Starter. Prices are Apify Store list prices from December 21, 2026.
+Change the Actor ID from `junglee/Amazon-crawler` to `deepmine/amazon-scraper` and keep your input. 100,000 products drop from $300 to **$19** on the Apify Business plan, and from $400 to **$25** on Starter. Prices are Apify Store list prices from December 24, 2026.
 
 [Cost](#cost-per-100000-rows) | [Code](#change-one-line) | [n8n](#n8n) | [Make](#make) | [MCP](#mcp-for-claude-cursor-and-other-ai-tools) | [Output](#what-comes-back) | [Differences](#what-stays-and-what-changes)
 

@@ -19,7 +19,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
 test('catalog covers all 36 legacy Actors with verified Dec 13 2026 date', () => {
-  assert.equal(PRICE_VERIFIED_DATE, '2026-12-21');
+  assert.equal(PRICE_VERIFIED_DATE, '2026-12-24');
   assert.equal(Object.keys(MIGRATION_MAP).length, 36);
   assert.equal(Object.keys(DROP_IN).length, 36);
 
@@ -465,7 +465,7 @@ test('hot-swap mappings for Kai, API Dojo, Valig, Trudax and Automation Lab pass
     assert.equal(job.matched, true, source);
     assert.equal(job.actorId, target, source);
     assert.deepEqual(job.input, input, `${source} input should pass through unchanged`);
-    assert.equal(job.pricing.verifiedDate, '2026-12-21');
+    assert.equal(job.pricing.verifiedDate, '2026-12-24');
   }
 
   const reddit = migrateJob('trudax/reddit-scraper-lite', { searches: ['crm software'], maxItems: 20, sessionToken: 'secret' });

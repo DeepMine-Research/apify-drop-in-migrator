@@ -6,12 +6,12 @@
  * Preternix (deepmine/*) Actors across Instagram, Google Maps, TikTok,
  * Facebook/Meta, YouTube, LinkedIn, and Reddit.
  *
- * Verified Store list prices: December 21, 2026 (USD per 1,000 results, base tier).
+ * Verified Store list prices: December 24, 2026 (USD per 1,000 results, base tier).
  */
 
 import { pathToFileURL } from 'node:url';
 
-export const PRICE_VERIFIED_DATE = '2026-12-21';
+export const PRICE_VERIFIED_DATE = '2026-12-24';
 
 function toStringArray(value) {
   if (Array.isArray(value)) {
