@@ -18,7 +18,7 @@ Switch your Instagram, Google Maps, TikTok, Facebook, Meta Ad Library, YouTube, 
 ## Copy-paste quickstart
 
 <!-- price-sync: actor=deepmine/google-maps-scraper -->
-**Price, checked December 21, 2026:** [Google Maps Scraper](https://apify.com/deepmine/google-maps-scraper) costs $0.07 on Free and $0.05 on Business per 1,000 places, with no start fee.
+**Price, checked December 24, 2026:** [Google Maps Scraper](https://apify.com/deepmine/google-maps-scraper) costs $0.07 on Free and $0.05 on Business per 1,000 places, with no start fee.
 
 Each snippet runs it by its permanent Actor ID, `tCSAxbHnQ5BBxJOFK`, which stays the same even if the Actor is renamed. `maxTotalChargeUsd` stops the run at $0.05, well above what this small test costs.
 
@@ -82,9 +82,9 @@ Ready inputs in [examples/presets](examples/presets), each checked against the A
 
 The same ID is on the Actor's **API** tab in Apify Console. The name `deepmine/google-maps-scraper` works too (`deepmine~google-maps-scraper` in REST URLs).
 
-## Verified Side-by-Side Pricing (December 21, 2026)
+## Verified Side-by-Side Pricing (December 24, 2026)
 
-All prices below are public Apify Store list prices per **1,000 results** verified on **December 21, 2026** (base result rate; compared Actor add-on fees are noted where applicable). Every Preternix (`deepmine/*`) Actor has a **$0 start fee**, and Platinum/Diamond Apify plans pay the Business rate. Rows marked "alternative" are a second drop-in that reads the same input: pick it with `--target`. Where another Actor lists lower, the table says so. Always verify live Store pricing before switching.
+All prices below are public Apify Store list prices per **1,000 results** verified on **December 24, 2026** (base result rate; compared Actor add-on fees are noted where applicable). Every Preternix (`deepmine/*`) Actor has a **$0 start fee**, and Platinum/Diamond Apify plans pay the Business rate. Rows marked "alternative" are a second drop-in that reads the same input: pick it with `--target`. Where another Actor lists lower, the table says so. Always verify live Store pricing before switching.
 
 | Platform | Legacy Apify Actor | Preternix Drop-In (`deepmine/*`) | Legacy Price / 1k (Free / Business) | Preternix Price / 1k (Free / Business) | Base Savings (Business) |
 |---|---|---|---:|---:|---:|
@@ -107,20 +107,20 @@ All prices below are public Apify Store list prices per **1,000 results** verifi
 | **TikTok** | `apidojo/tiktok-scraper` | [`deepmine/tiktok-scraper`](https://apify.com/deepmine/tiktok-scraper) | $0.30 / $0.291 | **$0.17 / $0.15** | **48.5%** |
 | **TikTok** | `apidojo/tiktok-scraper` (alternative) | [`deepmine/tiktok-search-api`](https://apify.com/deepmine/tiktok-search-api) | $0.30 / $0.291 | **$0.15 / $0.12** | **58.8%** |
 | **TikTok** | `apidojo/tiktok-profile-scraper` | [`deepmine/tiktok-scraper`](https://apify.com/deepmine/tiktok-scraper) | $0.30 / $0.291 | **$0.17 / $0.15** | **48.5%** |
-| **Facebook** | `apify/facebook-posts-scraper` | [`deepmine/facebook-posts-scraper`](https://apify.com/deepmine/facebook-posts-scraper) | $5.00 / $2.00 (+$0.001 start, +date filter) | **$0.69 / $0.49** | **75.5%** |
+| **Facebook** | `apify/facebook-posts-scraper` | [`deepmine/facebook-posts-scraper`](https://apify.com/deepmine/facebook-posts-scraper) | $5.00 / $2.00 (+$0.001 start, +date filter) | **$0.45 / $0.34** | **83.0%** |
 | **Facebook** | `apify/facebook-posts-scraper` (alternative) | [`deepmine/facebook-scraper`](https://apify.com/deepmine/facebook-scraper) | $5.00 / $2.00 (+$0.001 start, +date filter) | **$0.99 / $0.69** | **65.5%** |
 | **Facebook** | `apify/facebook-pages-scraper` | [`deepmine/facebook-pages-scraper`](https://apify.com/deepmine/facebook-pages-scraper) | $12.00 / $5.40 | **$0.89 / $0.65** | **88.0%** |
 | **Facebook** | `apify/facebook-comments-scraper` | [`deepmine/facebook-comments-scraper`](https://apify.com/deepmine/facebook-comments-scraper) | $2.50 / $1.40 (+$0.001 start, +date filter) | **$0.15 / $0.12** | **91.4%** |
 | **Facebook** | `apify/facebook-groups-scraper` | [`deepmine/facebook-groups-scraper`](https://apify.com/deepmine/facebook-groups-scraper) | $5.00 / $2.60 (+$0.001 start, +date filter) | **$0.42 / $0.22** | **91.5%** |
-| **Facebook** | `apify/facebook-reels-scraper` | [`deepmine/facebook-reels-scraper`](https://apify.com/deepmine/facebook-reels-scraper) | $5.00 / $3.16 | **$1.19 / $0.79** | **75.0%** |
+| **Facebook** | `apify/facebook-reels-scraper` | [`deepmine/facebook-reels-scraper`](https://apify.com/deepmine/facebook-reels-scraper) | $5.00 / $3.16 | **$0.35 / $0.25** | **92.1%** |
 | **Meta Ad Library** | `apify/facebook-ads-scraper` | [`deepmine/meta-ad-library`](https://apify.com/deepmine/meta-ad-library) | $5.80 / $3.40 (+ecom add-on) | **$0.13 / $0.10** | **97.1%** |
 | **Meta Ad Library** | `curious_coder/facebook-ads-library-scraper` | [`deepmine/meta-ad-library`](https://apify.com/deepmine/meta-ad-library) | $0.75 flat (+start) | **$0.13 / $0.10** | **86.7%** |
 | **YouTube** | `streamers/youtube-scraper` | [`deepmine/youtube-scraper`](https://apify.com/deepmine/youtube-scraper) | $4.00 / $2.40 (+$1.30 date filter) | **$0.25 / $0.19** | **92.1%** |
 | **YouTube** | `apidojo/youtube-scraper` | [`deepmine/youtube-scraper`](https://apify.com/deepmine/youtube-scraper) | $0.50 / $0.485 | **$0.25 / $0.19** | **60.8%** |
 | **YouTube** | `pintostudio/youtube-transcript-scraper` | [`deepmine/youtube-transcript-scraper`](https://apify.com/deepmine/youtube-transcript-scraper) | $10.00 flat | **$0.39 / $0.29** | **97.1%** |
 | **YouTube** | `starvibe/youtube-video-transcript` | [`deepmine/youtube-transcript-scraper`](https://apify.com/deepmine/youtube-transcript-scraper) | $5.00 flat | **$0.39 / $0.29** | **94.2%** |
-| **LinkedIn** | `harvestapi/linkedin-post-search` | [`deepmine/linkedin-post-search`](https://apify.com/deepmine/linkedin-post-search) | $2.00 / $1.50 (+$2 to $4 author add-ons) | **$0.49 / $0.29** | **80.7%** |
-| **LinkedIn** | `apimaestro/linkedin-posts-search-scraper-no-cookies` | [`deepmine/linkedin-post-search`](https://apify.com/deepmine/linkedin-post-search) | $5.00 flat | **$0.49 / $0.29** | **94.2%** |
+| **LinkedIn** | `harvestapi/linkedin-post-search` | [`deepmine/linkedin-post-search`](https://apify.com/deepmine/linkedin-post-search) | $2.00 / $1.50 (+$2 to $4 author add-ons) | **$0.32 / $0.23** | **84.7%** |
+| **LinkedIn** | `apimaestro/linkedin-posts-search-scraper-no-cookies` | [`deepmine/linkedin-post-search`](https://apify.com/deepmine/linkedin-post-search) | $5.00 flat | **$0.32 / $0.23** | **95.4%** |
 | **LinkedIn** | `harvestapi/linkedin-profile-scraper` | [`deepmine/linkedin-profile-scraper`](https://apify.com/deepmine/linkedin-profile-scraper) | $4.00 / $3.20 | **$0.29 / $0.29** | **90.9%** |
 | **LinkedIn** | `curious_coder/linkedin-jobs-scraper` | [`deepmine/linkedin-jobs-search`](https://apify.com/deepmine/linkedin-jobs-search) | $2.00 / $1.00 (+start) | **$0.055 / $0.049** with full details | **95.1%** |
 | **LinkedIn** | `bebity/linkedin-jobs-scraper` | [`deepmine/linkedin-jobs-search`](https://apify.com/deepmine/linkedin-jobs-search) | $1.50 / $1.00 (+start, +company add-ons) | **$0.055 / $0.049** with full details | **95.1%** |
@@ -320,7 +320,7 @@ Not on the upgraded flagships. Google Maps Scraper, Instagram Scraper, TikTok Sc
 
 ### Who maintains this repository?
 
-Preternix publishes the `deepmine/*` Actors on the Apify Store and maintains this open-source migration kit. Comparison prices are public Apify Store list prices verified on December 21, 2026 and are subject to change.
+Preternix publishes the `deepmine/*` Actors on the Apify Store and maintains this open-source migration kit. Comparison prices are public Apify Store list prices verified on December 24, 2026 and are subject to change.
 
 ## License
 

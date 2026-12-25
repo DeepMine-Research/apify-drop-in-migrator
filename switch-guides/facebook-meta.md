@@ -1,6 +1,6 @@
 # Apify Facebook Ads Scraper alternative: switch and save 97%
 
-Change the Actor ID from `apify/facebook-ads-scraper` to `deepmine/meta-ad-library` and keep your input. 100,000 ads drop from $340 to **$10** on the Apify Business plan, and from $500 to **$13** on Starter. Prices are Apify Store list prices from December 21, 2026.
+Change the Actor ID from `apify/facebook-ads-scraper` to `deepmine/meta-ad-library` and keep your input. 100,000 ads drop from $340 to **$10** on the Apify Business plan, and from $500 to **$13** on Starter. Prices are Apify Store list prices from December 24, 2026.
 
 [Cost](#cost-per-100000-rows) | [Code](#change-one-line) | [n8n](#n8n) | [Make](#make) | [MCP](#mcp-for-claude-cursor-and-other-ai-tools) | [Output](#what-comes-back) | [Differences](#what-stays-and-what-changes)
 
@@ -219,7 +219,7 @@ USD per 1,000 rows, Starter / Business.
 | Job | From | To | Input |
 |---|---|---|---|
 | Comments | `apify/facebook-comments-scraper` $2.00 / $1.40 | [`deepmine/facebook-comments-scraper`](https://apify.com/deepmine/facebook-comments-scraper) **$0.15 / $0.12** | `startUrls` and `resultsLimit` keep their names |
-| Posts | `apify/facebook-posts-scraper` $4.00 / $2.00 | [`deepmine/facebook-posts-scraper`](https://apify.com/deepmine/facebook-posts-scraper) **$0.69 / $0.49** | All 5 input fields keep their names |
+| Posts | `apify/facebook-posts-scraper` $4.00 / $2.00 | [`deepmine/facebook-posts-scraper`](https://apify.com/deepmine/facebook-posts-scraper) **$0.45 / $0.34** | All 5 input fields keep their names |
 | Pages | `apify/facebook-pages-scraper` $8.20 / $5.40 | [`deepmine/facebook-pages-scraper`](https://apify.com/deepmine/facebook-pages-scraper) **$0.89 / $0.65** | `startUrls` keeps its name |
 
 ## Coming from another Actor

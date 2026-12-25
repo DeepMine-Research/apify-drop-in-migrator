@@ -1,6 +1,6 @@
 # Live Price Table: deepmine Actors vs the Actors people use today
 
-List prices per 1,000 results on Apify Store, checked December 21, 2026 (UTC). Each row compares the same Apify plan on both sides: Free with Free, Starter with Starter, Scale with Scale, Business with Business. "Lower by" is the other Actor's price divided by the deepmine price on that plan.
+List prices per 1,000 results on Apify Store, checked December 24, 2026 (UTC). Each row compares the same Apify plan on both sides: Free with Free, Starter with Starter, Scale with Scale, Business with Business. "Lower by" is the other Actor's price divided by the deepmine price on that plan.
 
 Start fees are left out of every number. deepmine Actors have no start fee. kaix/google-maps-places-scraper, kaix/linkedin-jobs-scraper, trudax/reddit-scraper-lite and trudax/reddit-scraper also bill Apify platform usage to you, which is not in these numbers. deepmine Actors do not. Platinum and Diamond (enterprise) plans pay the deepmine Business rate.
 
@@ -42,7 +42,7 @@ Start fees are left out of every number. deepmine Actors have no start fee. kaix
 | Instagram | reel | deepmine/instagram-reels-search: $0.65 / $0.65 / $0.55 / $0.49 | apidojo/instagram-scraper: $0.50 / $0.49 / $0.48 / $0.47 | none, other 23% lower / none, other 25% lower / none, other 13% lower / none, other 4% lower |
 | Facebook | post | deepmine/facebook-scraper: $0.99 / $0.99 / $0.89 / $0.69 | apify/facebook-posts-scraper: $5.00 / $4.00 / $2.50 / $2.00 | 5.1x / 4.0x / 2.8x / 2.9x |
 | Facebook | post + date filter | deepmine/facebook-scraper: $0.99 / $0.99 / $0.89 / $0.69 | apify/facebook-posts-scraper: $7.00 / $5.00 / $3.30 / $2.60 | 7.1x / 5.1x / 3.7x / 3.8x |
-| Facebook | post | deepmine/facebook-posts-scraper: $0.69 / $0.69 / $0.59 / $0.49 | apify/facebook-posts-scraper: $5.00 / $4.00 / $2.50 / $2.00 | 7.2x / 5.8x / 4.2x / 4.1x |
+| Facebook | post | deepmine/facebook-posts-scraper: $0.45 / $0.45 / $0.40 / $0.34 | apify/facebook-posts-scraper: $5.00 / $4.00 / $2.50 / $2.00 | 11.1x / 8.9x / 6.3x / 5.9x |
 | Instagram | reel | deepmine/instagram-reels-scraper: $0.08 / $0.08 / $0.08 / $0.08 | apify/instagram-reel-scraper: $2.60 / $2.30 / $1.40 / $1.00 | 32.5x / 28.7x / 17.5x / 12.5x |
 | Amazon | product | deepmine/amazon-scraper: $0.25 / $0.25 / $0.22 / $0.19 | junglee/Amazon-crawler: $5.00 / $4.00 / $3.50 / $3.00 | 20.0x / 16.0x / 15.9x / 15.8x |
 | Amazon | best seller | deepmine/amazon-best-sellers-scraper: $0.24 / $0.24 / $0.21 / $0.18 | junglee/amazon-bestsellers: $5.90 / $5.00 / $4.10 / $3.20 | 24.6x / 20.8x / 19.5x / 17.8x |

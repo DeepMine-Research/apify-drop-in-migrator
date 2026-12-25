@@ -428,7 +428,7 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "apify/facebook-posts-scraper": {
         "platform": "Facebook",
         "target": "deepmine/facebook-posts-scraper",
-        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 2.0, "targetFreePer1k": 0.69, "targetBusinessPer1k": 0.49},
+        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 2.0, "targetFreePer1k": 0.45, "targetBusinessPer1k": 0.34},
         "renames": {},
         "transform": _transform_fb_posts,
         "alternatives": {
@@ -460,7 +460,7 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "apify/facebook-reels-scraper": {
         "platform": "Facebook",
         "target": "deepmine/facebook-reels-scraper",
-        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 3.16, "targetFreePer1k": 1.19, "targetBusinessPer1k": 0.79},
+        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 3.16, "targetFreePer1k": 0.35, "targetBusinessPer1k": 0.25},
         "renames": {},
     },
     "apify/facebook-ads-scraper": {
@@ -519,14 +519,14 @@ MIGRATION_MAP: dict[str, dict[str, Any]] = {
     "harvestapi/linkedin-post-search": {
         "platform": "LinkedIn",
         "target": "deepmine/linkedin-post-search",
-        "pricing": {"currentFreePer1k": 2.0, "currentBusinessPer1k": 1.5, "targetFreePer1k": 0.49, "targetBusinessPer1k": 0.29},
+        "pricing": {"currentFreePer1k": 2.0, "currentBusinessPer1k": 1.5, "targetFreePer1k": 0.32, "targetBusinessPer1k": 0.23},
         "renames": {"scrapeComments": "includeComments"},
         "transform": _transform_linkedin_posts_harvest,
     },
     "apimaestro/linkedin-posts-search-scraper-no-cookies": {
         "platform": "LinkedIn",
         "target": "deepmine/linkedin-post-search",
-        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 5.0, "targetFreePer1k": 0.49, "targetBusinessPer1k": 0.29},
+        "pricing": {"currentFreePer1k": 5.0, "currentBusinessPer1k": 5.0, "targetFreePer1k": 0.32, "targetBusinessPer1k": 0.23},
         "renames": {
             "total_posts": "maxPosts",
             "date_filter": "postedLimit",

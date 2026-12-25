@@ -2,7 +2,7 @@
 
 One guide per platform. Each one compares list prices on the same Apify plan and shows the one-line Actor ID change in Python, JavaScript and curl. You also get ready n8n, Make and MCP setups, a sample row, and a list of what the new Actor does not do.
 
-Prices are public Apify Store list prices per 1,000 rows, checked December 21, 2026. Start fees are left out of every number, and no Actor in the "Switch to" column charges one.
+Prices are public Apify Store list prices per 1,000 rows, checked December 24, 2026. Start fees are left out of every number, and no Actor in the "Switch to" column charges one.
 
 | Platform | Switch from | Switch to | Starter / Business today | Starter / Business after |
 |---|---|---|---:|---:|
@@ -19,6 +19,8 @@ Prices are public Apify Store list prices per 1,000 rows, checked December 21, 2
 The guides also cover the other Actors people switch from: Kai and Lukas Krivka for Google Maps, API Dojo for TikTok, YouTube and Instagram, Curious Coder for Meta ads, and Trudax, Harshmaur, Fatih Tahta and Apify for Reddit. Every price on all four plans is in the [live price table](price-table.md), with the pricing events each number is built from. Where another Actor lists lower, the table says so.
 
 Speed tests against the most used Actors, wins and losses, are on the [comparison page](https://preternix.com/benchmarks/).
+
+New on December 24, 2026: [19 price cuts and six more publishers](december-24-price-cuts.md), with the price changes other listings have scheduled.
 
 ## How to switch safely
 
