@@ -139,8 +139,8 @@ All prices below are public Apify Store list prices per **1,000 results** verifi
 | Meta Ad Library (vs `apify/facebook-ads-scraper`) | $0.10 | $3.40 | **$330 / mo** | **$3,300 / mo** |
 | YouTube Videos (base, before date filter fee) | $0.19 | $2.40 | **$221 / mo** | **$2,210 / mo** |
 | TikTok Videos (vs `clockworks/tiktok-scraper`) | $0.15 | $1.70 | **$155 / mo** | **$1,550 / mo** |
-| Facebook Posts (base, before date filter fee) | $0.49 | $2.00 | **$151 / mo** | **$1,510 / mo** |
-| LinkedIn Post Search (base, before author add-ons) | $0.29 | $1.50 | **$121 / mo** | **$1,210 / mo** |
+| Facebook Posts (base, before date filter fee) | $0.34 | $2.00 | **$166 / mo** | **$1,660 / mo** |
+| LinkedIn Post Search (base, before author add-ons) | $0.23 | $1.50 | **$127 / mo** | **$1,270 / mo** |
 | Instagram Reels (base, before shares add-on) | $0.08 | $1.00 | **$92 / mo** | **$920 / mo** |
 
 ---

@@ -14,7 +14,7 @@
 | [`deepmine/tiktok-sound-videos`](https://apify.com/deepmine/tiktok-sound-videos), videos | $0.29 / $0.29 / $0.25 / $0.22 | **$0.12 / $0.12 / $0.105 / $0.09** | `clockworks/tiktok-sound-scraper`: 22x |
 | [`deepmine/instagram-video-downloader`](https://apify.com/deepmine/instagram-video-downloader), posts | $0.79 / $0.79 / $0.69 / $0.49 | **$0.19 / $0.19 / $0.16 / $0.14** | `memo23/instagram-video-downloader`: 10x |
 | [`deepmine/facebook-reels-scraper`](https://apify.com/deepmine/facebook-reels-scraper), reels | $1.19 / $1.19 / $0.95 / $0.79 | **$0.35 / $0.33 / $0.30 / $0.25** | `apify/facebook-reels-scraper`: 12x |
-| [`deepmine/facebook-posts-scraper`](https://apify.com/deepmine/facebook-posts-scraper), posts | $0.69 / $0.69 / $0.59 / $0.49 | **$0.45 / $0.45 / $0.40 / $0.34** | `apify/facebook-posts-scraper`: 5.8x |
+| [`deepmine/facebook-posts-scraper`](https://apify.com/deepmine/facebook-posts-scraper), posts | $0.69 / $0.69 / $0.59 / $0.49 | **$0.45 / $0.45 / $0.40 / $0.34** | `apify/facebook-posts-scraper`: 5.8x. Comments are optional and cost $0.15 per 1,000 on Starter, $0.12 on Business. |
 | [`deepmine/youtube-video-details-scraper`](https://apify.com/deepmine/youtube-video-details-scraper), videos | $0.25 / $0.25 / $0.22 / $0.19 | **$0.18 / $0.18 / $0.16 / $0.14** | `thenetaji/youtube-video-details-scraper`: 3.5x |
 | [`deepmine/youtube-playlist-scraper`](https://apify.com/deepmine/youtube-playlist-scraper), videos | $0.29 / $0.29 / $0.25 / $0.22 | **$0.18 / $0.18 / $0.16 / $0.14** | `apidojo/youtube-playlist-scraper`: 2.7x. Per video after the first 100 of a playlist. A keyword search of about 28 to 141 videos costs less there on Starter. |
 | [`deepmine/youtube-shorts-scraper`](https://apify.com/deepmine/youtube-shorts-scraper), Shorts | $0.25 / $0.25 / $0.22 / $0.19 | **$0.13 / $0.13 / $0.115 / $0.10** | `streamers/youtube-shorts-scraper`: 22x |
@@ -40,7 +40,7 @@ Cheaper is the smallest gap over the four plans, rounded down, start fees and ad
 | Job | From | To | Starter | Business | Your input |
 |---|---|---|---:|---:|---|
 | LinkedIn jobs by keyword | `valig/linkedin-jobs-scraper` | [`deepmine/linkedin-jobs-search`](https://apify.com/deepmine/linkedin-jobs-search) | $0.36 to **$0.055** | $0.28 to **$0.049** | `keywords`, `location`, `datePosted`, `companyName`, `limit` and 7 more are read as they are |
-| LinkedIn jobs at companies you name | `valig/linkedin-jobs-scraper` | [`deepmine/linkedin-company-jobs-scraper`](https://apify.com/deepmine/linkedin-company-jobs-scraper) | $0.36 to **$0.16** | $0.28 to **$0.12** | `companyName` and `companyId` are read as they are |
+| LinkedIn jobs at companies you name | `valig/linkedin-jobs-scraper` | [`deepmine/linkedin-company-jobs-scraper`](https://apify.com/deepmine/linkedin-company-jobs-scraper) | $0.36 to **$0.16** | $0.28 to **$0.12** | Put the names or IDs from `companyName` and `companyId` into `companies`. `limit` keeps its name |
 | Glassdoor jobs | `valig/glassdoor-jobs-scraper` | [`deepmine/glassdoor-jobs`](https://apify.com/deepmine/glassdoor-jobs) | $0.36 to **$0.042** | $0.28 to **$0.035** | Own names: `keywords`, `location`, `postedWithin` and `maxResults` |
 | Indeed jobs | `valig/indeed-jobs-scraper` | [`deepmine/indeed-jobs`](https://apify.com/deepmine/indeed-jobs) | $0.09 to **$0.042** | $0.07 to **$0.032** | Own names: `keywords`, `location`, `postedWithin` and `maxResults` |
 | Naukri jobs | `valig/naukri-jobs-scraper` | [`deepmine/naukri-jobs-scraper`](https://apify.com/deepmine/naukri-jobs-scraper) | $0.36 to **$0.179** | $0.28 to **$0.139** | Own names: `keywords`, `locations`, `postedWithin` and `maxResults` |
@@ -118,7 +118,7 @@ Full comparison: [preternix.com/alternatives/harshmaur](https://preternix.com/al
 
 What you give up:
 
-- **A row for dead links.** A page that is gone gives no row and no charge. The run summary names it.
+- **A row for dead links.** A page that is gone gives no row, and the run summary names it. LinkedIn Company Scraper charges one result when a whole run finds no company.
 - **Your column names.** Rows use ours: `company_name` is `name`, `follower_count_num` is `followerCount`. Map them once.
 - **More employees than the page shows.** Use [LinkedIn Company Employees Scraper](https://apify.com/deepmine/linkedin-company-employees) for that.
 
